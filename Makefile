@@ -23,15 +23,18 @@ STYLESHEETS = src/styles/panel.css \
 	src/styles/appfolders.css \
 	src/styles/panel-light-text.css
 
-.PHONY: build pack install user-install pot test-shell test-prefs test-vm remove clean
+.PHONY: build build-fast pack install user-install pot test-shell dev-shell dev-reset test-prefs test-vm remove clean
 
 
-build: clean
+build-fast:
 	mkdir -p build/
 # St does not give CSS @imports the priority of the extension stylesheet.
 	awk '{ print }' $(STYLESHEETS) > build/stylesheet.css
 	sed -E -z '$(METADATA_FILTER)' metadata.json > build/metadata.json
 	glib-compile-resources --sourcedir=resources --target=build/resources.gresource $(GRESOURCE)
+
+
+build: clean build-fast
 	for catalog in po/*.po; do \
 		language=$$(basename "$$catalog" .po); \
 		mkdir -p "build/locale/$$language/LC_MESSAGES" || exit; \
@@ -98,6 +101,15 @@ pot:
 TEST_SHELL_MODE ?= auto
 test-shell: pack
 	sh scripts/test-shell.sh "$(UUID)" "build/$(UUID).shell-extension.zip" "$(TEST_SHELL_MODE)"
+
+
+DEV_SHELL_MODE ?= auto
+dev-shell: build-fast
+	sh scripts/dev-shell.sh "$(UUID)" "$(DEV_SHELL_MODE)"
+
+
+dev-reset:
+	rm -rf build/dev-profile
 
 
 test-prefs: user-install

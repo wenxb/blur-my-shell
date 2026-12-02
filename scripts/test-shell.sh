@@ -60,5 +60,4 @@ if [ "$mode" != "native" ]; then
     export MUTTER_DEBUG_DUMMY_MONITOR_SCALES=1
 fi
 
-env GNOME_SHELL_SLOWDOWN_FACTOR=2 \
-    dbus-run-session -- sh scripts/test-shell-session.sh "$uuid" "$@"
+dbus-run-session -- sh scripts/test-shell-session.sh "$uuid" "$@"
