@@ -9,6 +9,7 @@ export class FusedEffects {
         this.passes = effects.map(effect => effect.constructor.fused_pass);
         this.pipeline = null;
         this.applied = [];
+        this.bindings = [];
     }
 
     get declarations() {
@@ -26,24 +27,55 @@ export class FusedEffects {
         ).join('\n');
     }
 
-    /// Uploads the uniforms that changed since the last paint.
+    /// Uploads only the uniforms that changed since the last paint, using cached locations.
     upload(pipeline) {
+        const count = this.effects.length;
+        if (count === 0)
+            return;
+
         if (this.pipeline !== pipeline) {
             this.pipeline = pipeline;
-            this.applied = this.effects.map(() => new Map());
+            this.applied = new Array(count);
+            this.bindings = new Array(count);
+            for (let i = 0; i < count; i++) {
+                this.applied[i] = new Map();
+                const names = this.passes[i].uniforms;
+                const locations = new Int32Array(names.length);
+                for (let j = 0; j < names.length; j++)
+                    locations[j] = pipeline.get_uniform_location(`fused${i}_${names[j]}`);
+                this.bindings[i] = {
+                    enabledLoc: pipeline.get_uniform_location(`fused${i}_enabled`),
+                    names,
+                    locations,
+                };
+            }
         }
 
-        this.effects.forEach((effect, index) => {
-            const applied = this.applied[index];
-            const set = (name, value) => {
-                if (applied.get(name) === value)
-                    return;
-                set_pipeline_uniform(pipeline,
-                    pipeline.get_uniform_location(`fused${index}_${name}`), name, value);
-                applied.set(name, value);
-            };
-            set('enabled', effect.enabled ? 1 : 0);
-            this.passes[index].uniforms.forEach(name => set(name, effect._bms_uniforms.get(name)));
-        });
+        for (let i = 0; i < count; i++) {
+            const effect = this.effects[i];
+            const applied = this.applied[i];
+            const binding = this.bindings[i];
+
+            const enabled = effect.enabled ? 1 : 0;
+            if (applied.get('enabled') !== enabled) {
+                set_pipeline_uniform(pipeline, binding.enabledLoc, 'enabled', enabled);
+                applied.set('enabled', enabled);
+            }
+
+            const uniforms = effect._bms_uniforms;
+            if (!uniforms)
+                continue;
+
+            const names = binding.names;
+            const locations = binding.locations;
+            for (let j = 0; j < names.length; j++) {
+                const name = names[j];
+                const value = uniforms.get(name);
+                if (applied.get(name) !== value) {
+                    set_pipeline_uniform(pipeline, locations[j], name, value);
+                    applied.set(name, value);
+                }
+            }
+        }
     }
 }

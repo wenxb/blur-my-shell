@@ -36,14 +36,6 @@ function getSharedSnippet() {
     });
 }
 
-function setFloat(pipeline, name, value) {
-    pipeline.set_uniform_1f(pipeline.get_uniform_location(name), value);
-}
-
-function setInt(pipeline, name, value) {
-    pipeline.set_uniform_1i(pipeline.get_uniform_location(name), value);
-}
-
 /// The static blur of a surface: the blurred background of a monitor, covering the monitor and
 /// clipped to the surface. It shows its part of the background shared by every static blur of the
 /// monitor using the same pipeline, unless the pipeline follows the shape of the surface, in which
@@ -68,6 +60,7 @@ export const StaticBlur = GObject.registerClass({
         this.pipelineUpdatedId = 0;
         this.coglContext = null;
         this.pipeline = null;
+        this.uniformLocs = null;
         this.texture = null;
         this.appliedUniforms = null;
 
@@ -243,6 +236,19 @@ export const StaticBlur = GObject.registerClass({
             this.pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
             this.pipeline.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
             this.pipeline.add_snippet(getSharedSnippet());
+            this.uniformLocs = {
+                cornerRadius: this.pipeline.get_uniform_location('corner_radius'),
+                cornersTop: this.pipeline.get_uniform_location('corners_top'),
+                cornersBottom: this.pipeline.get_uniform_location('corners_bottom'),
+                maskX: this.pipeline.get_uniform_location('mask_x'),
+                maskY: this.pipeline.get_uniform_location('mask_y'),
+                maskWidth: this.pipeline.get_uniform_location('mask_width'),
+                maskHeight: this.pipeline.get_uniform_location('mask_height'),
+                viewWidth: this.pipeline.get_uniform_location('view_width'),
+                viewHeight: this.pipeline.get_uniform_location('view_height'),
+                viewportWidth: this.pipeline.get_uniform_location('bms_viewport_width'),
+                viewportHeight: this.pipeline.get_uniform_location('bms_viewport_height'),
+            };
             this.texture = null;
             this.appliedUniforms = null;
         }
@@ -268,28 +274,53 @@ export const StaticBlur = GObject.registerClass({
         const radius = !this.straightCorners && (cornersTop || cornersBottom)
             ? Math.min(this.getRadius() * themeScale, clipWidth / 2, clipHeight / 2)
             : 0;
-        const uniforms = [
-            radius, cornersTop, cornersBottom,
-            clipX, clipY, clipWidth, clipHeight, this.width, this.height,
-            framebuffer?.get_viewport_width(), framebuffer?.get_viewport_height(),
-        ];
-        if (this.appliedUniforms?.every((value, index) => value === uniforms[index]))
+        const topInt = cornersTop ? 1 : 0;
+        const bottomInt = cornersBottom ? 1 : 0;
+        const vpW = framebuffer ? framebuffer.get_viewport_width() : -1;
+        const vpH = framebuffer ? framebuffer.get_viewport_height() : -1;
+
+        let u = this.appliedUniforms;
+        if (u
+            && u.radius === radius
+            && u.top === topInt
+            && u.bottom === bottomInt
+            && u.clipX === clipX
+            && u.clipY === clipY
+            && u.clipW === clipWidth
+            && u.clipH === clipHeight
+            && u.width === this.width
+            && u.height === this.height
+            && u.vpW === vpW
+            && u.vpH === vpH)
             return;
 
         const pipeline = this.pipeline;
-        setFloat(pipeline, 'corner_radius', radius);
-        setInt(pipeline, 'corners_top', cornersTop ? 1 : 0);
-        setInt(pipeline, 'corners_bottom', cornersBottom ? 1 : 0);
-        setFloat(pipeline, 'mask_x', clipX);
-        setFloat(pipeline, 'mask_y', clipY);
-        setFloat(pipeline, 'mask_width', clipWidth);
-        setFloat(pipeline, 'mask_height', clipHeight);
-        setFloat(pipeline, 'view_width', this.width);
-        setFloat(pipeline, 'view_height', this.height);
+        const locs = this.uniformLocs;
+        pipeline.set_uniform_1f(locs.cornerRadius, radius);
+        pipeline.set_uniform_1i(locs.cornersTop, topInt);
+        pipeline.set_uniform_1i(locs.cornersBottom, bottomInt);
+        pipeline.set_uniform_1f(locs.maskX, clipX);
+        pipeline.set_uniform_1f(locs.maskY, clipY);
+        pipeline.set_uniform_1f(locs.maskWidth, clipWidth);
+        pipeline.set_uniform_1f(locs.maskHeight, clipHeight);
+        pipeline.set_uniform_1f(locs.viewWidth, this.width);
+        pipeline.set_uniform_1f(locs.viewHeight, this.height);
         if (framebuffer) {
-            setFloat(pipeline, 'bms_viewport_width', framebuffer.get_viewport_width());
-            setFloat(pipeline, 'bms_viewport_height', framebuffer.get_viewport_height());
+            pipeline.set_uniform_1f(locs.viewportWidth, vpW);
+            pipeline.set_uniform_1f(locs.viewportHeight, vpH);
         }
-        this.appliedUniforms = uniforms;
+        if (!u)
+            u = this.appliedUniforms = {};
+        u.radius = radius;
+        u.top = topInt;
+        u.bottom = bottomInt;
+        u.clipX = clipX;
+        u.clipY = clipY;
+        u.clipW = clipWidth;
+        u.clipH = clipHeight;
+        u.width = this.width;
+        u.height = this.height;
+        u.vpW = vpW;
+        u.vpH = vpH;
     }
 });

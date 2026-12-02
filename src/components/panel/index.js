@@ -468,12 +468,17 @@ export const PanelBlur = class PanelBlur {
         if (!Main.layoutManager.primaryMonitor)
             return;
 
-        const windows = get_proximity_windows();
+        const tracks_proximity = this.settings.panel.OVERRIDE_BACKGROUND
+            && (this.settings.panel.OVERRIDE_BACKGROUND_DYNAMICALLY || this.settings.panel.NO_CORNER_ON_PROXIMITY);
+        const windows = tracks_proximity ? get_proximity_windows() : null;
         // Dash to Panel has its own setting for this
         this.actors_list
             .filter(actors => !actors.is_dtp_panel)
             .forEach(actors =>
-                this.set_should_override_panel(actors, !has_window_near_panel(actors, windows))
+                this.set_should_override_panel(
+                    actors,
+                    tracks_proximity ? !has_window_near_panel(actors, windows) : true
+                )
             );
 
         this.actors_list

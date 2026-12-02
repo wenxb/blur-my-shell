@@ -48,16 +48,23 @@ export function panel_corners_follow_proximity(settings) {
 
 export function set_panel_style_class(actors, target_class, settings, should_override = actors.should_override) {
     const panel = actors.widgets.panel;
+    const unchanged = actors.last_target_class === target_class
+        && (!target_class || panel.has_style_class_name(target_class));
 
-    [...PANEL_STYLES, ...GRADIENT_PANEL_STYLES].forEach(style => {
-        if (style !== target_class)
-            panel.remove_style_class_name(style);
-    });
+    if (!unchanged) {
+        for (const style of PANEL_STYLES) {
+            if (style !== target_class)
+                panel.remove_style_class_name(style);
+        }
+        for (const style of GRADIENT_PANEL_STYLES) {
+            if (style !== target_class)
+                panel.remove_style_class_name(style);
+        }
+        if (target_class && !panel.has_style_class_name(target_class))
+            panel.add_style_class_name(target_class);
+        actors.last_target_class = target_class;
+    }
 
-    if (target_class && !panel.has_style_class_name(target_class))
-        panel.add_style_class_name(target_class);
-
-    actors.last_target_class = target_class;
     update_panel_border_radius(actors, target_class, settings, should_override);
 }
 
