@@ -1,11 +1,21 @@
 .bms-popup-background-light .message:second-in-stack,
 .bms-popup-surface-light .message:second-in-stack {
-    background: rgba(255, 255, 255, 0.54) !important;
+    background: rgba(255, 255, 255, 0.24) !important;
 }
 
 .bms-popup-background-light .message:lower-in-stack,
 .bms-popup-surface-light .message:lower-in-stack {
-    background: rgba(255, 255, 255, 0.44) !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+
+.bms-popup-background-light .message-list .message:second-in-stack,
+.bms-popup-surface-light .message-list .message:second-in-stack {
+    background: rgba(0, 0, 0, 0.035) !important;
+}
+
+.bms-popup-background-light .message-list .message:lower-in-stack,
+.bms-popup-surface-light .message-list .message:lower-in-stack {
+    background: rgba(0, 0, 0, 0.02) !important;
 }
 
 .bms-popup-background-light .message-media-control,
@@ -48,18 +58,36 @@
     color: rgba(0, 0, 0, 0.4) !important;
 }
 
+.bms-popup-background-light .message-list {
+    border-color: rgba(0, 0, 0, 0.10);
+}
+
+.bms-popup-background-light .message-list .message-list-placeholder,
+.bms-popup-background-light .message-list .message-list-placeholder > StIcon {
+    color: rgba(0, 0, 0, 0.48) !important;
+}
+
+.bms-popup-background-light .slider {
+    color: #242424;
+    -barlevel-background-color: rgba(0, 0, 0, 0.16);
+}
+
+.bms-popup-background-light .slider:hover {
+    color: #121212;
+}
+
 .bms-popup-background-light .message .message-header,
 .bms-popup-background-light .message .message-header .message-header-content .event-time,
 .bms-popup-background-light .message .message-header .message-header-content .message-source-title {
-    color: rgba(0, 0, 0, 0.62);
+    color: rgba(0, 0, 0, 0.70);
 }
 
 .bms-popup-background-light .message .message-box .message-content .message-title {
-    color: rgba(0, 0, 0, 0.85);
+    color: rgba(0, 0, 0, 0.92);
 }
 
 .bms-popup-background-light .message .message-header .message-source-icon {
-    color: rgba(0, 0, 0, 0.62);
+    color: rgba(0, 0, 0, 0.70);
 }
 
 .bms-popup-background-light .notification-button,
@@ -74,8 +102,8 @@
 .bms-popup-background-light .quick-settings-system-item .button,
 .bms-popup-background-light .quick-settings-system-item .icon-button,
 .bms-popup-background-light .quick-settings-system-item .power-item {
-    color: rgba(0, 0, 0, 0.85);
-    background-color: rgba(0, 0, 0, 0.1) !important;
+    color: rgba(0, 0, 0, 0.92);
+    background-color: rgba(0, 0, 0, 0.12) !important;
 }
 
 .bms-popup-background-light .notification-button:hover,
@@ -98,7 +126,7 @@
 .bms-popup-background-light .quick-settings-system-item .icon-button:focus,
 .bms-popup-background-light .quick-settings-system-item .power-item:hover,
 .bms-popup-background-light .quick-settings-system-item .power-item:focus {
-    background-color: rgba(0, 0, 0, 0.15) !important;
+    background-color: rgba(0, 0, 0, 0.18) !important;
 }
 
 .bms-popup-background-light .message-list-controls .message-list-clear-button:focus,
@@ -134,8 +162,8 @@
 .bms-popup-background-light .message-list-controls .message-list-clear-button:insensitive,
 .bms-popup-background-light .modal-dialog .button:insensitive,
 .bms-popup-background-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:insensitive {
-    color: rgba(0, 0, 0, 0.35) !important;
-    background-color: rgba(0, 0, 0, 0.05) !important;
+    color: rgba(0, 0, 0, 0.45) !important;
+    background-color: rgba(0, 0, 0, 0.07) !important;
 }
 
 .bms-popup-background-light .quick-toggle {
@@ -144,9 +172,9 @@
 }
 
 .bms-popup-background-light .quick-toggle-has-menu .quick-toggle-menu-button {
-    color: rgba(0, 0, 0, 0.85);
-    background-color: rgba(0, 0, 0, 0.14) !important;
-    border-color: rgba(0, 0, 0, 0.2);
+    color: rgba(0, 0, 0, 0.92);
+    background-color: rgba(0, 0, 0, 0.16) !important;
+    border-color: rgba(0, 0, 0, 0.18);
 }
 
 .bms-popup-background-light .quick-toggle-has-menu .quick-toggle-menu-button:hover {
@@ -190,20 +218,20 @@
 }
 
 .bms-popup-background-light .datemenu-today-button .day-label {
-    color: rgba(0, 0, 0, 0.62) !important;
+    color: rgba(0, 0, 0, 0.72) !important;
 }
 
 .bms-popup-background-light .events-button,
 .bms-popup-background-light .world-clocks-button,
 .bms-popup-background-light .weather-button {
-    background-color: rgba(255, 255, 255, 0.58) !important;
-    border-color: rgba(0, 0, 0, 0.1);
+    background-color: rgba(0, 0, 0, 0.05) !important;
+    border-color: rgba(0, 0, 0, 0.07);
 }
 
 .bms-popup-background-light .events-button:hover,
 .bms-popup-background-light .world-clocks-button:hover,
 .bms-popup-background-light .weather-button:hover {
-    background-color: rgba(255, 255, 255, 0.4) !important;
+    background-color: rgba(0, 0, 0, 0.09) !important;
 }
 
 .bms-popup-background-light .events-button:focus,
@@ -219,12 +247,12 @@
 .bms-popup-background-light .events-button:focus,
 .bms-popup-background-light .world-clocks-button:focus,
 .bms-popup-background-light .weather-button:focus {
-    background-color: rgba(255, 255, 255, 0.7) !important;
+    background-color: rgba(0, 0, 0, 0.13) !important;
 }
 
 .bms-popup-background-light .world-clocks-button .world-clocks-header.no-world-clocks,
 .bms-popup-background-light .weather-button .weather-box .weather-header-box .weather-header.no-location {
-    color: rgba(0, 0, 0, 0.85);
+    color: rgba(0, 0, 0, 0.90);
 }
 
 .bms-popup-background-light .events-button .events-box .events-title,
@@ -233,7 +261,7 @@
 .bms-popup-background-light .world-clocks-button .world-clocks-header,
 .bms-popup-background-light .world-clocks-button .world-clocks-grid .world-clocks-timezone,
 .bms-popup-background-light .weather-button .weather-box .weather-header-box .weather-header {
-    color: rgba(0, 0, 0, 0.62);
+    color: rgba(0, 0, 0, 0.68);
 }
 
 .bms-popup-background-light .calendar .calendar-month-header .calendar-month-label,
@@ -260,7 +288,7 @@
 
 .bms-popup-background-light .calendar .calendar-day.calendar-other-month,
 .bms-popup-background-light .calendar .calendar-day.calendar-other-month.calendar-weekend {
-    color: rgba(0, 0, 0, 0.38) !important;
+    color: rgba(0, 0, 0, 0.42) !important;
 }
 
 .bms-popup-background-light .calendar-day.calendar-today {

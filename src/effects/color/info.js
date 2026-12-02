@@ -1,10 +1,107 @@
 import { ColorEffect } from './color.js';
 import { LuminosityEffect } from './luminosity.js';
+import { VibrancyEffect } from './vibrancy.js';
 import { RgbToHslEffect } from './rgb_to_hsl.js';
 import { HslToRgbEffect } from './hsl_to_rgb.js';
 
 export function get_color_effects(_) {
     return {
+        vibrancy: {
+            class: VibrancyEffect,
+            name: _("Vibrancy"),
+            description: _("macOS-style frosted glass material with saturation boost, luminance range mapping, and layered tinting."),
+            editable_params: {
+                saturation: {
+                    name: _("Saturation"),
+                    description: _("Luminance-preserving color saturation multiplier (values around 1.6–1.9 recreate macOS vibrancy)."),
+                    type: "float",
+                    min: 0.0,
+                    max: 2.5,
+                    increment: 0.05,
+                    big_increment: 0.25,
+                    digits: 2
+                },
+                brightness: {
+                    name: _("Brightness"),
+                    description: _("Perceptual luminance shift applied before range mapping."),
+                    type: "float",
+                    min: -0.5,
+                    max: 0.5,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                contrast: {
+                    name: _("Contrast"),
+                    description: _("Perceptual luminance contrast around mid-gray."),
+                    type: "float",
+                    min: 0.5,
+                    max: 1.5,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                luminance_min: {
+                    name: _("Luminance floor"),
+                    description: _("Lifts very dark backdrops to keep frosted glass visible and readable."),
+                    type: "float",
+                    min: 0.0,
+                    max: 1.0,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                luminance_max: {
+                    name: _("Luminance ceiling"),
+                    description: _("Compresses bright backdrops so foreground text stays legible."),
+                    type: "float",
+                    min: 0.0,
+                    max: 1.0,
+                    increment: 0.01,
+                    big_increment: 0.1,
+                    digits: 2
+                },
+                tint_color: {
+                    name: _("Glass tint"),
+                    description: _("Primary translucent glass color fill."),
+                    type: "rgba",
+                    use_alpha: true
+                },
+                blend_color: {
+                    name: _("Adaptive blend tint"),
+                    description: _("Secondary color layer blended with the chosen compositing mode."),
+                    type: "rgba",
+                    use_alpha: true
+                },
+                blend_mode: {
+                    name: _("Adaptive blend mode"),
+                    description: _("Darken suits light glass materials; Lighten suits dark glass materials."),
+                    type: "dropdown",
+                    options: [
+                        _("Normal"),
+                        _("Lighten"),
+                        _("Darken"),
+                        _("Plus lighter"),
+                        _("Plus darker"),
+                        _("Soft light"),
+                        _("Overlay"),
+                        _("Screen"),
+                        _("Multiply"),
+                        _("Luminosity")
+                    ]
+                },
+                grain: {
+                    name: _("Frosted micro-grain"),
+                    description: _("Subtle zero-mean texture that gives frosted glass tactile depth."),
+                    type: "float",
+                    min: 0.0,
+                    max: 0.2,
+                    increment: 0.005,
+                    big_increment: 0.02,
+                    digits: 3
+                },
+            }
+        },
         color: {
             class: ColorEffect,
             name: _("Color"),

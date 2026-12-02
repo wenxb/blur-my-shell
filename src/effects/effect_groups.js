@@ -10,6 +10,7 @@ export function get_effects_groups(_) {
         color: {
             name: _('Color'),
             contains: [
+                'vibrancy',
                 'color',
                 'luminosity',
             ],

@@ -64,6 +64,20 @@ Colors are lists of red, green, blue and alpha between 0 and 1. Choices are stor
 | `rgb_fringing` | number | 0 to 1 | 0.13 |
 | `texture_repeat` | choice | 0 clamp, 1 mirror | 0 |
 
+### `vibrancy`: Vibrancy
+
+| Parameter | Type | Range | Default |
+|---|---|---|---|
+| `saturation` | number | 0 to 2.5 | 1.38 |
+| `brightness` | number | -0.5 to 0.5 | 0.0 |
+| `contrast` | number | 0.5 to 1.5 | 0.95 |
+| `luminance_min` | number | 0 to 1 | 0.12 |
+| `luminance_max` | number | 0 to 1 | 0.97 |
+| `tint_color` | color | | `[0.965, 0.965, 0.965, 0.72]` |
+| `blend_color` | color | | `[0.95, 0.95, 0.95, 0.12]` |
+| `blend_mode` | choice | 0 normal, 1 lighten, 2 darken, 3 plus lighter, 4 plus darker, 5 soft light, 6 overlay, 7 screen, 8 multiply, 9 luminosity | 2 |
+| `grain` | number | 0 to 0.2 | 0.012 |
+
 ### `color`: Color
 
 | Parameter | Type | Range | Default |

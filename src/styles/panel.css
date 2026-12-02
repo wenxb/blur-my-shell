@@ -13,18 +13,50 @@
 * `.dark-panel`
 */
 #panel.dark-panel {
-    background-color: rgba(30, 30, 33, 0.5) !important;
+    background-color: rgba(44, 44, 44, 0.14) !important;
     box-shadow: none !important;
     transition-duration: 500ms;
+}
+
+#panel.dark-panel .panel-button,
+#panel.dark-panel .panel-button.clock-display {
+    color: rgba(255, 255, 255, 0.95);
+}
+
+#panel.dark-panel .panel-button#panelActivities .workspace-dot {
+    background-color: rgba(255, 255, 255, 0.95);
 }
 
 /*
 * `.light-panel`
 */
 #panel.light-panel {
-    background-color: rgba(255, 255, 255, 0.58) !important;
+    background-color: rgba(255, 255, 255, 0.12) !important;
     box-shadow: none !important;
     transition-duration: 500ms;
+}
+
+#panel.light-panel .panel-button,
+#panel.light-panel .panel-button.clock-display {
+    color: rgba(0, 0, 0, 0.92);
+}
+
+#panel.light-panel .panel-button#panelActivities .workspace-dot {
+    background-color: rgba(0, 0, 0, 0.90);
+}
+
+#panel.light-panel .panel-button:hover,
+#panel.light-panel .panel-button.clock-display:hover .clock {
+    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.08);
+}
+
+#panel.light-panel .panel-button:active,
+#panel.light-panel .panel-button:focus,
+#panel.light-panel .panel-button:checked,
+#panel.light-panel .panel-button.clock-display:active .clock,
+#panel.light-panel .panel-button.clock-display:focus .clock,
+#panel.light-panel .panel-button.clock-display:checked .clock {
+    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.14);
 }
 
 /*

@@ -51,15 +51,15 @@
 .bms-popup-background-dark .message .message-header,
 .bms-popup-background-dark .message .message-header .message-header-content .event-time,
 .bms-popup-background-dark .message .message-header .message-header-content .message-source-title {
-    color: rgba(255, 255, 255, 0.68);
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .bms-popup-background-dark .message .message-box .message-content .message-title {
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.95);
 }
 
 .bms-popup-background-dark .message .message-header .message-source-icon {
-    color: rgba(255, 255, 255, 0.68);
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .bms-popup-background-dark .notification-button,
@@ -74,8 +74,8 @@
 .bms-popup-background-dark .quick-settings-system-item .button,
 .bms-popup-background-dark .quick-settings-system-item .icon-button,
 .bms-popup-background-dark .quick-settings-system-item .power-item {
-    color: rgba(255, 255, 255, 0.9);
-    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: rgba(255, 255, 255, 0.95);
+    background-color: rgba(255, 255, 255, 0.13) !important;
 }
 
 .bms-popup-background-dark .notification-button:hover,
@@ -98,7 +98,7 @@
 .bms-popup-background-dark .quick-settings-system-item .icon-button:focus,
 .bms-popup-background-dark .quick-settings-system-item .power-item:hover,
 .bms-popup-background-dark .quick-settings-system-item .power-item:focus {
-    background-color: rgba(255, 255, 255, 0.15) !important;
+    background-color: rgba(255, 255, 255, 0.18) !important;
 }
 
 .bms-popup-background-dark .message-list-controls .message-list-clear-button:focus,
@@ -143,9 +143,9 @@
 }
 
 .bms-popup-background-dark .quick-toggle-has-menu .quick-toggle-menu-button {
-    color: rgba(255, 255, 255, 0.9);
-    background-color: rgba(255, 255, 255, 0.14) !important;
-    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.95);
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.10);
 }
 
 .bms-popup-background-dark .quick-toggle-has-menu .quick-toggle-menu-button:hover {
@@ -195,8 +195,8 @@
 .bms-popup-background-dark .events-button,
 .bms-popup-background-dark .world-clocks-button,
 .bms-popup-background-dark .weather-button {
-    background-color: rgba(255, 255, 255, 0.07) !important;
-    border-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.09) !important;
+    border-color: rgba(255, 255, 255, 0.08);
 }
 
 .bms-popup-background-dark .events-button:hover,

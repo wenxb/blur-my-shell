@@ -13,20 +13,23 @@ export function disable_system_style() {
 }
 
 function get_background_style() {
+    const scheme = interface_settings?.get_string('color-scheme');
+    if (scheme === 'prefer-dark')
+        return 2;
+    if (scheme === 'prefer-light')
+        return 1;
+
+    const gtk_theme = interface_settings?.get_string('gtk-theme')?.toLowerCase() ?? '';
+    if (gtk_theme.includes('dark'))
+        return 2;
+
     const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
     const stylesheet = theme.application_stylesheet ?? theme.default_stylesheet;
-    const uri = stylesheet.get_uri().toLowerCase();
+    const uri = stylesheet?.get_uri()?.toLowerCase() ?? '';
     if (uri.includes('yaru'))
         return uri.includes('dark') ? 2 : 1;
 
-    const shell_style = Main.getStyleVariant();
-    if (shell_style === 'light')
-        return 1;
-
-    if (shell_style === 'dark')
-        return 2;
-
-    return interface_settings.get_string('color-scheme') === 'prefer-dark' ? 2 : 1;
+    return 1;
 }
 
 export function is_light_style() {

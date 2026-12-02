@@ -1,6 +1,8 @@
 /*** POPUP ***/
 
-/* Keep surface box shadows in the Shell theme; each popup type has its own. */
+/* StThemeNode paints box-shadow underneath the entire interior of translucent widgets,
+ * which darkens blurred glass into muddy gray; strip box-shadow on blurred popups and
+ * rely on a subtle 1px hairline border for crisp separation. */
 
 .bms-popup-liquid-glass {
     border-color: transparent !important;
@@ -39,6 +41,7 @@
 .bms-popup-surface-transparent .bms-popup-blur-target {
     background: transparent !important;
     border-color: transparent;
+    box-shadow: none !important;
 }
 
 .bms-popup-background-light .popup-menu-content,
@@ -55,7 +58,7 @@
 .bms-popup-background-light .run-dialog,
 .bms-popup-background-light .clipboard-dialog,
 .bms-popup-background-light .screenshot-ui-panel {
-    color: rgba(0, 0, 0, 0.85);
+    color: rgba(0, 0, 0, 0.92);
 }
 
 .bms-popup-background-light .popup-menu-content,
@@ -88,8 +91,10 @@
 .bms-popup-surface-light .screenshot-ui-panel,
 .bms-popup-background-light .bms-popup-blur-target,
 .bms-popup-surface-light .bms-popup-blur-target {
-    background: rgba(255, 255, 255, 0.65) !important;
-    border-color: rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.18) !important;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.09);
+    box-shadow: none !important;
 }
 
 .bms-popup-background-light .modal-dialog,
@@ -97,24 +102,25 @@
 .bms-popup-background-light .clipboard-dialog,
 .bms-popup-surface-light .modal-dialog,
 .bms-popup-surface-light .run-dialog {
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.09);
 }
 
 .bms-popup-background-light .message-list .message,
 .bms-popup-surface-light .message-list .message {
-    background: rgba(255, 255, 255, 0.58) !important;
+    background: rgba(0, 0, 0, 0.05) !important;
+    border-color: rgba(0, 0, 0, 0.07);
 }
 
 .bms-popup-background-light .message-list .message:hover,
 .bms-popup-surface-light .message-list .message:hover {
-    background: rgba(255, 255, 255, 0.4) !important;
+    background: rgba(0, 0, 0, 0.09) !important;
 }
 
 .bms-popup-background-light .message-list .message:active,
 .bms-popup-surface-light .message-list .message:active,
 .bms-popup-background-light .message-list .message:focus,
 .bms-popup-surface-light .message-list .message:focus {
-    background: rgba(255, 255, 255, 0.7) !important;
+    background: rgba(0, 0, 0, 0.13) !important;
 }
 
 .bms-popup-background-dark .popup-menu-content,
@@ -132,7 +138,7 @@
 .bms-popup-background-dark .clipboard-dialog,
 .bms-popup-background-dark .screenshot-ui-panel,
 .bms-popup-background-transparent .message {
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.95);
 }
 
 .bms-popup-background-dark .popup-menu-content,
@@ -163,14 +169,17 @@
 .bms-popup-surface-dark .clipboard-dialog,
 .bms-popup-background-dark .bms-popup-blur-target,
 .bms-popup-surface-dark .bms-popup-blur-target {
-    background: rgba(30, 30, 33, 0.5) !important;
-    border-color: rgba(255, 255, 255, 0.06);
+    background: rgba(44, 44, 44, 0.18) !important;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: none !important;
 }
 
 .bms-popup-background-dark .quick-toggle-menu,
 .bms-popup-surface-dark .quick-toggle-menu {
     background: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: none !important;
 }
 
 .bms-popup-background-dark .modal-dialog,
@@ -179,7 +188,7 @@
 .bms-popup-surface-dark .modal-dialog,
 .bms-popup-surface-dark .run-dialog,
 .bms-popup-surface-dark .clipboard-dialog {
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .bms-popup-background-dark .unlock-dialog .message,
@@ -561,14 +570,14 @@
 .bms-popup-surface-dark .bms-keyboard-surface,
 .bms-popup-background-transparent .bms-keyboard-surface,
 .bms-popup-surface-transparent .bms-keyboard-surface {
-    background: rgba(30, 30, 33, 0.5) !important;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(38, 38, 38, 0.36) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .bms-popup-background-light .bms-keyboard-surface,
 .bms-popup-surface-light .bms-keyboard-surface {
-    background: rgba(255, 255, 255, 0.65) !important;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.38) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .bms-popup-background-dark .keyboard-subkeys,

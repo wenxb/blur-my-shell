@@ -23,8 +23,23 @@
                                 'type': <'dual_kawase_blur'>,
                                 'id': <'effect_000000000000'>,
                                 'params': <{
-                                    'unscaled_radius': <30>,
-                                    'brightness': <0.6>
+                                    'unscaled_radius': <64>,
+                                    'brightness': <1.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'vibrancy'>,
+                                'id': <'effect_default_vibrancy'>,
+                                'params': <{
+                                    'saturation': <1.32>,
+                                    'brightness': <0.0>,
+                                    'contrast': <0.95>,
+                                    'luminance_min': <0.08>,
+                                    'luminance_max': <0.56>,
+                                    'tint_color': <(0.22, 0.22, 0.22, 0.68)>,
+                                    'blend_color': <(0.25, 0.25, 0.25, 0.22)>,
+                                    'blend_mode': <1>,
+                                    'grain': <0.012>
                                 }>
                             }>
                         ]>
@@ -36,16 +51,79 @@
                                 'type': <'dual_kawase_blur'>,
                                 'id': <'effect_default_light_blur'>,
                                 'params': <{
-                                    'unscaled_radius': <30>,
-                                    'brightness': <1>
+                                    'unscaled_radius': <64>,
+                                    'brightness': <1.0>
                                 }>
                             }>,
                             <{
-                                'type': <'color'>,
-                                'id': <'effect_default_light_color'>,
+                                'type': <'vibrancy'>,
+                                'id': <'effect_default_light_vibrancy'>,
                                 'params': <{
-                                    'color': <(1.0, 1.0, 1.0, 0.5)>,
-                                    'blend_mode': <3>
+                                    'saturation': <1.38>,
+                                    'brightness': <0.0>,
+                                    'contrast': <0.95>,
+                                    'luminance_min': <0.12>,
+                                    'luminance_max': <0.97>,
+                                    'tint_color': <(0.965, 0.965, 0.965, 0.72)>,
+                                    'blend_color': <(0.95, 0.95, 0.95, 0.12)>,
+                                    'blend_mode': <2>,
+                                    'grain': <0.012>
+                                }>
+                            }>
+                        ]>
+                    },
+                    'pipeline_macos_light': {
+                        'name': <'macOS Frosted Light'>,
+                        'effects': <[
+                            <{
+                                'type': <'dual_kawase_blur'>,
+                                'id': <'effect_macos_light_blur'>,
+                                'params': <{
+                                    'unscaled_radius': <68>,
+                                    'brightness': <1.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'vibrancy'>,
+                                'id': <'effect_macos_light_vibrancy'>,
+                                'params': <{
+                                    'saturation': <1.38>,
+                                    'brightness': <0.0>,
+                                    'contrast': <0.95>,
+                                    'luminance_min': <0.12>,
+                                    'luminance_max': <0.97>,
+                                    'tint_color': <(0.965, 0.965, 0.965, 0.72)>,
+                                    'blend_color': <(0.95, 0.95, 0.95, 0.12)>,
+                                    'blend_mode': <2>,
+                                    'grain': <0.012>
+                                }>
+                            }>
+                        ]>
+                    },
+                    'pipeline_macos_dark': {
+                        'name': <'macOS Frosted Dark'>,
+                        'effects': <[
+                            <{
+                                'type': <'dual_kawase_blur'>,
+                                'id': <'effect_macos_dark_blur'>,
+                                'params': <{
+                                    'unscaled_radius': <68>,
+                                    'brightness': <1.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'vibrancy'>,
+                                'id': <'effect_macos_dark_vibrancy'>,
+                                'params': <{
+                                    'saturation': <1.32>,
+                                    'brightness': <0.0>,
+                                    'contrast': <0.95>,
+                                    'luminance_min': <0.08>,
+                                    'luminance_max': <0.56>,
+                                    'tint_color': <(0.22, 0.22, 0.22, 0.68)>,
+                                    'blend_color': <(0.25, 0.25, 0.25, 0.22)>,
+                                    'blend_mode': <1>,
+                                    'grain': <0.012>
                                 }>
                             }>
                         ]>
@@ -200,17 +278,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the Overview pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- STYLE COMPONENTS -->
@@ -240,17 +318,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the appfolder pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- CUSTOMIZE -->
@@ -295,17 +373,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the panel pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- CUSTOMIZE -->
@@ -405,17 +483,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the dash pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- CUSTOMIZE -->
@@ -470,17 +548,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the applications pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- STATIC BLUR -->
@@ -580,17 +658,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the screenshot pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
     </schema>
@@ -610,17 +688,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the lockscreen pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
     </schema>
@@ -640,17 +718,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the window list pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- CUSTOMIZE -->
@@ -685,17 +763,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the Coverflow Alt-Tab pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
     </schema>
@@ -720,17 +798,17 @@
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>false</default>
+            <default>true</default>
             <summary>Whether to select the popup pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_default_light"</default>
+            <default>"pipeline_macos_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- SIGMA -->
