@@ -24,19 +24,26 @@ export const BackdropOutputEffect = GObject.registerClass({
         // the temporary screenshot or screencast framebuffer in JS.
         for (const target of targets) {
             const geometry = target.geometry;
-            if (geometry.copyWidth <= 0 || geometry.copyHeight <= 0)
+            const copyWidth = geometry.actorCopyWidth ?? geometry.copyWidth;
+            const copyHeight = geometry.actorCopyHeight ?? geometry.copyHeight;
+            if (copyWidth <= 0 || copyHeight <= 0)
                 continue;
 
-            const { destinationX: x, destinationY: y, copyWidth: width, copyHeight: height } = geometry;
+            const destX = geometry.destinationX;
+            const destY = geometry.destinationY;
+            const texX = geometry.actorDestX ?? destX;
+            const texY = geometry.actorDestY ?? destY;
+            const actorWidth = geometry.actorWidth ?? target.usedWidth;
+            const actorHeight = geometry.actorHeight ?? target.usedHeight;
             setPaintOpacity(target.pipeline, opacity);
             const textureNode = new Clutter.PipelineNode(target.pipeline);
             addTextureRectangle(textureNode,
-                actor.width * x / target.usedWidth,
-                actor.height * y / target.usedHeight,
-                actor.width * (x + width) / target.usedWidth,
-                actor.height * (y + height) / target.usedHeight,
-                x / target.width, y / target.height,
-                (x + width) / target.width, (y + height) / target.height);
+                actor.width * destX / actorWidth,
+                actor.height * destY / actorHeight,
+                actor.width * (destX + copyWidth) / actorWidth,
+                actor.height * (destY + copyHeight) / actorHeight,
+                texX / target.width, texY / target.height,
+                (texX + copyWidth) / target.width, (texY + copyHeight) / target.height);
             node.add_child(textureNode);
         }
     }

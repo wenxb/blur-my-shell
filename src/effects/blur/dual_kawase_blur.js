@@ -11,6 +11,8 @@ import { getKawaseConfiguration, getKawaseInputBounds } from './kawase_sampling.
 import {
     DOWNSAMPLE_CODE,
     DOWNSAMPLE_DECLARATIONS,
+    DOWNSAMPLE_FIRST_LINEAR_CODE,
+    DOWNSAMPLE_FIRST_LINEAR_DECLARATIONS,
     ORIGINAL_REGION,
     SOURCE_REGION,
     UPSAMPLE_CODE,
@@ -26,6 +28,7 @@ import {
     setFloat,
     setInt,
     setVector2,
+    supportsLinearFloatTargets,
 } from './kawase_passes.js';
 import {
     getTextureCapacity,
@@ -49,6 +52,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
         this.downPipelines = [];
         this.upPipelines = [];
         this.outputPipeline = null;
+        this.outputLocs = null;
         this.inputTarget = null;
         this.backdrop = null;
         this.fused = new FusedEffects();
@@ -63,6 +67,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
         this.capacityHeight = 0;
         this.shrinkableSince = 0;
         this.context = null;
+        this.linearFloat = false;
         this.appliedSampling = null;
         this.blurValid = false;
         this.appliedOutputUniforms = null;
@@ -116,7 +121,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
             return;
         this._brightness = brightness;
         if (this.outputPipeline)
-            setFloat(this.outputPipeline, 'brightness', brightness);
+            this.outputPipeline.set_uniform_1f(this.outputLocs.brightness, brightness);
         this.queue_repaint();
         this.notify('brightness');
     }
@@ -132,7 +137,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
         this._opacity_factor = opacityFactor;
         this.updateRelease();
         if (this.outputPipeline)
-            setFloat(this.outputPipeline, 'opacity_factor', opacityFactor);
+            this.outputPipeline.set_uniform_1f(this.outputLocs.opacityFactor, opacityFactor);
         this.queue_repaint();
         this.notify('opacity-factor');
     }
@@ -196,40 +201,95 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
 
     /// The output pass cuts out the corners against the surface bounds rather than the padded area
     /// that is blurred, and dithers in the actor's own pixels.
-    updateOutputUniforms(actor, outputBounds, framebuffer) {
+    updateOutputUniforms(actor, outputBounds, framebuffer, input) {
         const surface = getEffectBounds(actor);
         const resourceScale = actor.get_resource_scale();
         const themeScale = St.ThemeContext.get_for_stage(actor.get_stage()).scale_factor;
         const radius = this.roundsCorners()
             ? Math.min(this.corner_radius * themeScale, surface.width / 2, surface.height / 2)
             : 0;
-        const uniforms = [
-            radius, this.corners_top, this.corners_bottom,
-            outputBounds.width, outputBounds.height, outputBounds.x, outputBounds.y,
-            surface.x - outputBounds.x, surface.y - outputBounds.y, surface.width, surface.height,
-            framebuffer?.get_viewport_width(), framebuffer?.get_viewport_height(), resourceScale,
-        ];
-        if (this.appliedOutputUniforms?.every((value, index) => value === uniforms[index]))
+        let uvOffsetX = 0;
+        let uvOffsetY = 0;
+        let uvScaleX = 1;
+        let uvScaleY = 1;
+        if (input?.geometry && input.usedWidth > 0 && input.usedHeight > 0) {
+            const g = input.geometry;
+            uvOffsetX = (g.actorDestX ?? 0) / input.usedWidth;
+            uvOffsetY = (g.actorDestY ?? 0) / input.usedHeight;
+            uvScaleX = (g.actorWidth ?? input.usedWidth) / input.usedWidth;
+            uvScaleY = (g.actorHeight ?? input.usedHeight) / input.usedHeight;
+        }
+        const maskX = surface.x - outputBounds.x;
+        const maskY = surface.y - outputBounds.y;
+        const vpW = framebuffer ? framebuffer.get_viewport_width() : -1;
+        const vpH = framebuffer ? framebuffer.get_viewport_height() : -1;
+        const cornersTop = this.corners_top ? 1 : 0;
+        const cornersBottom = this.corners_bottom ? 1 : 0;
+
+        let u = this.appliedOutputUniforms;
+        if (u
+            && u.radius === radius
+            && u.cornersTop === cornersTop
+            && u.cornersBottom === cornersBottom
+            && u.outW === outputBounds.width
+            && u.outH === outputBounds.height
+            && u.outX === outputBounds.x
+            && u.outY === outputBounds.y
+            && u.maskX === maskX
+            && u.maskY === maskY
+            && u.maskW === surface.width
+            && u.maskH === surface.height
+            && u.vpW === vpW
+            && u.vpH === vpH
+            && u.resourceScale === resourceScale
+            && u.uvOffsetX === uvOffsetX
+            && u.uvOffsetY === uvOffsetY
+            && u.uvScaleX === uvScaleX
+            && u.uvScaleY === uvScaleY)
             return;
 
         const pipeline = this.outputPipeline;
-        setFloat(pipeline, 'corner_radius', radius);
-        setInt(pipeline, 'corners_top', this.corners_top ? 1 : 0);
-        setInt(pipeline, 'corners_bottom', this.corners_bottom ? 1 : 0);
-        setFloat(pipeline, 'output_width', outputBounds.width);
-        setFloat(pipeline, 'output_height', outputBounds.height);
-        setFloat(pipeline, 'mask_x', surface.x - outputBounds.x);
-        setFloat(pipeline, 'mask_y', surface.y - outputBounds.y);
-        setFloat(pipeline, 'mask_width', surface.width);
-        setFloat(pipeline, 'mask_height', surface.height);
-        setFloat(pipeline, 'bms_origin_x', outputBounds.x);
-        setFloat(pipeline, 'bms_origin_y', outputBounds.y);
-        setFloat(pipeline, 'bms_resource_scale', resourceScale);
+        const locs = this.outputLocs;
+        pipeline.set_uniform_1f(locs.cornerRadius, radius);
+        pipeline.set_uniform_1i(locs.cornersTop, cornersTop);
+        pipeline.set_uniform_1i(locs.cornersBottom, cornersBottom);
+        pipeline.set_uniform_1f(locs.outputWidth, outputBounds.width);
+        pipeline.set_uniform_1f(locs.outputHeight, outputBounds.height);
+        pipeline.set_uniform_1f(locs.maskX, maskX);
+        pipeline.set_uniform_1f(locs.maskY, maskY);
+        pipeline.set_uniform_1f(locs.maskWidth, surface.width);
+        pipeline.set_uniform_1f(locs.maskHeight, surface.height);
+        pipeline.set_uniform_1f(locs.originX, outputBounds.x);
+        pipeline.set_uniform_1f(locs.originY, outputBounds.y);
+        pipeline.set_uniform_1f(locs.resourceScale, resourceScale);
+        pipeline.set_uniform_1f(locs.uvOffsetX, uvOffsetX);
+        pipeline.set_uniform_1f(locs.uvOffsetY, uvOffsetY);
+        pipeline.set_uniform_1f(locs.uvScaleX, uvScaleX);
+        pipeline.set_uniform_1f(locs.uvScaleY, uvScaleY);
         if (framebuffer) {
-            setFloat(pipeline, 'bms_viewport_width', framebuffer.get_viewport_width());
-            setFloat(pipeline, 'bms_viewport_height', framebuffer.get_viewport_height());
+            pipeline.set_uniform_1f(locs.viewportWidth, vpW);
+            pipeline.set_uniform_1f(locs.viewportHeight, vpH);
         }
-        this.appliedOutputUniforms = uniforms;
+        if (!u)
+            u = this.appliedOutputUniforms = {};
+        u.radius = radius;
+        u.cornersTop = cornersTop;
+        u.cornersBottom = cornersBottom;
+        u.outW = outputBounds.width;
+        u.outH = outputBounds.height;
+        u.outX = outputBounds.x;
+        u.outY = outputBounds.y;
+        u.maskX = maskX;
+        u.maskY = maskY;
+        u.maskW = surface.width;
+        u.maskH = surface.height;
+        u.vpW = vpW;
+        u.vpH = vpH;
+        u.resourceScale = resourceScale;
+        u.uvOffsetX = uvOffsetX;
+        u.uvOffsetY = uvOffsetY;
+        u.uvScaleX = uvScaleX;
+        u.uvScaleY = uvScaleY;
     }
 
     ensureTargets(context, bounds, scale, passes, input) {
@@ -241,6 +301,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
             this.capacityWidth = width;
             this.capacityHeight = height;
             this.context = context;
+            this.linearFloat = supportsLinearFloatTargets(context);
         } else if (!textureFits(this, width, height, this.capacityWidth, this.capacityHeight)) {
             const limit = largestViewSize();
             const capacityWidth = getTextureCapacity(width, this.capacityWidth, limit.width);
@@ -249,6 +310,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
             this.capacityWidth = capacityWidth;
             this.capacityHeight = capacityHeight;
             this.context = context;
+            this.linearFloat = supportsLinearFloatTargets(context);
         }
 
         const targetCount = this.downTargets.length;
@@ -261,16 +323,18 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
             this.downTargets.push(createRenderTarget(
                 context,
                 levelSize(this.capacityWidth, level),
-                levelSize(this.capacityHeight, level)
+                levelSize(this.capacityHeight, level),
+                { linearFloat: this.linearFloat }
             ));
         }
 
         for (let level = Math.max(1, this.downPipelines.length); level <= passes; level++) {
+            const decodeFirst = level === 1 && this.linearFloat;
             this.downPipelines[level] = this.createPass(
                 level === 1 ? this.inputTarget : this.downTargets[level - 1],
                 context,
-                DOWNSAMPLE_DECLARATIONS,
-                DOWNSAMPLE_CODE
+                decodeFirst ? DOWNSAMPLE_FIRST_LINEAR_DECLARATIONS : DOWNSAMPLE_DECLARATIONS,
+                decodeFirst ? DOWNSAMPLE_FIRST_LINEAR_CODE : DOWNSAMPLE_CODE
             );
         }
 
@@ -278,7 +342,8 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
             this.upTargets[level] = createRenderTarget(
                 context,
                 levelSize(this.capacityWidth, level),
-                levelSize(this.capacityHeight, level)
+                levelSize(this.capacityHeight, level),
+                { linearFloat: this.linearFloat }
             );
             this.upPipelines[level] = this.createPass(
                 this.downTargets[level + 1],
@@ -295,6 +360,28 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
                 upsampleOutputCode(this.fused.code),
                 this.inputTarget, true
             );
+            this.outputLocs = {
+                brightness: this.outputPipeline.get_uniform_location('brightness'),
+                opacityFactor: this.outputPipeline.get_uniform_location('opacity_factor'),
+                cornerRadius: this.outputPipeline.get_uniform_location('corner_radius'),
+                cornersTop: this.outputPipeline.get_uniform_location('corners_top'),
+                cornersBottom: this.outputPipeline.get_uniform_location('corners_bottom'),
+                outputWidth: this.outputPipeline.get_uniform_location('output_width'),
+                outputHeight: this.outputPipeline.get_uniform_location('output_height'),
+                maskX: this.outputPipeline.get_uniform_location('mask_x'),
+                maskY: this.outputPipeline.get_uniform_location('mask_y'),
+                maskWidth: this.outputPipeline.get_uniform_location('mask_width'),
+                maskHeight: this.outputPipeline.get_uniform_location('mask_height'),
+                originX: this.outputPipeline.get_uniform_location('bms_origin_x'),
+                originY: this.outputPipeline.get_uniform_location('bms_origin_y'),
+                resourceScale: this.outputPipeline.get_uniform_location('bms_resource_scale'),
+                uvOffsetX: this.outputPipeline.get_uniform_location('output_uv_offset_x'),
+                uvOffsetY: this.outputPipeline.get_uniform_location('output_uv_offset_y'),
+                uvScaleX: this.outputPipeline.get_uniform_location('output_uv_scale_x'),
+                uvScaleY: this.outputPipeline.get_uniform_location('output_uv_scale_y'),
+                viewportWidth: this.outputPipeline.get_uniform_location('bms_viewport_width'),
+                viewportHeight: this.outputPipeline.get_uniform_location('bms_viewport_height'),
+            };
         }
 
         const resized = inputChanged || targetCount !== this.downTargets.length
@@ -372,6 +459,9 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
         if (outputPass) {
             setFloat(pipeline, 'brightness', this.brightness);
             setFloat(pipeline, 'opacity_factor', this.opacity_factor);
+            setInt(pipeline, 'encode_srgb', this.linearFloat ? 1 : 0);
+            setVector2(pipeline, 'output_uv_offset', 0, 0);
+            setVector2(pipeline, 'output_uv_scale', 1, 1);
         }
         return pipeline;
     }
@@ -426,7 +516,9 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
             return;
         }
         const input = this.getDirectInput(actor);
-        const scale = input ? input.usedWidth / actor.width : actor.get_resource_scale();
+        const scale = input
+            ? (input.geometry?.actorWidth ?? input.usedWidth) / actor.width
+            : actor.get_resource_scale();
         const themeScale = St.ThemeContext.get_for_stage(actor.get_stage()).scale_factor;
         const { passes, blend } = getKawaseConfiguration(this.unscaled_radius * themeScale * scale);
         const inputBounds = this.get_input_bounds(bounds);
@@ -443,7 +535,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
             this.blurValid = true;
         }
 
-        this.updateOutputUniforms(actor, inputBounds, framebuffer);
+        this.updateOutputUniforms(actor, inputBounds, framebuffer, input);
         this.fused.upload(this.outputPipeline);
         setPaintOpacity(this.outputPipeline, actor.get_paint_opacity() / 255);
         const outputNode = new Clutter.PipelineNode(this.outputPipeline);
@@ -492,6 +584,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
         this.downPipelines = [];
         this.upPipelines = [];
         this.outputPipeline = null;
+        this.outputLocs = null;
         this.inputTarget = null;
         this.regions.clear();
         this.width = 0;
@@ -502,6 +595,7 @@ const DualKawaseBlurEffectClass = utils.IS_IN_PREFERENCES ? null : GObject.regis
         this.capacityHeight = 0;
         this.shrinkableSince = 0;
         this.context = null;
+        this.linearFloat = false;
         this.appliedSampling = null;
         this.appliedOutputUniforms = null;
         this.blurValid = false;

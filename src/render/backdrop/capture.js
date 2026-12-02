@@ -19,6 +19,7 @@ import {
 } from '../shader/texture_region.js';
 
 const PIXEL_EPSILON = 1 / 1024;
+const MAX_BLEED_LOGICAL = 56;
 // a clone that stopped being painted, like a workspace thumbnail once the overview closes
 const CLONE_TARGET_LIFETIME_US = 1000000;
 const CAPTURE_TEXTURE_REGION = 'bms_capture_region';
@@ -42,33 +43,58 @@ const blitFramebuffer = Cogl.Framebuffer.prototype.blit
     ? (source, ...args) => source.blit(...args)
     : Cogl.blit_framebuffer;
 
-function captureGeometry(actor, framebuffer) {
+function captureGeometry(actor, framebuffer, bleedPx = 0) {
     // rows of the modelview-projection matrix, which transforms row vectors
     const m = framebuffer.get_modelview_matrix()
         .multiply(framebuffer.get_projection_matrix())
         .to_float();
     const viewportX = framebuffer.get_viewport_x();
     const viewportY = framebuffer.get_viewport_y();
-    const viewportWidth = framebuffer.get_viewport_width();
-    const viewportHeight = framebuffer.get_viewport_height();
-    const corners = [[0, 0], [actor.width, 0], [0, actor.height], [actor.width, actor.height]]
-        .map(([x, y]) => {
-            const w = x * m[3] + y * m[7] + m[15];
-            return [
-                viewportX + ((x * m[0] + y * m[4] + m[12]) / w + 1) * viewportWidth / 2,
-                viewportY + (1 - (x * m[1] + y * m[5] + m[13]) / w) * viewportHeight / 2,
-            ];
-        });
-    return geometryFromCorners(corners, framebuffer);
+    const halfW = framebuffer.get_viewport_width() * 0.5;
+    const halfH = framebuffer.get_viewport_height() * 0.5;
+    const aw = actor.width;
+    const ah = actor.height;
+    const m0 = m[0], m1 = m[1], m3 = m[3];
+    const m4 = m[4], m5 = m[5], m7 = m[7];
+    const m12 = m[12], m13 = m[13], m15 = m[15];
+
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < 4; i++) {
+        const x = (i & 1) ? aw : 0;
+        const y = (i & 2) ? ah : 0;
+        const w = x * m3 + y * m7 + m15;
+        const px = viewportX + ((x * m0 + y * m4 + m12) / w + 1) * halfW;
+        const py = viewportY + (1 - (x * m1 + y * m5 + m13) / w) * halfH;
+        if (!Number.isFinite(px) || !Number.isFinite(py))
+            return null;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+    }
+    return geometryFromExtents(minX, minY, maxX, maxY, framebuffer, bleedPx);
 }
 
 /// The geometry of the actor in a stage view's framebuffer, from its position on the stage.
-function viewCaptureGeometry(actor, view) {
+function viewCaptureGeometry(actor, view, bleedPx = 0) {
     const layout = view.layout;
     const scale = view.get_scale();
-    const corners = actor.get_abs_allocation_vertices()
-        .map(vertex => [(vertex.x - layout.x) * scale, (vertex.y - layout.y) * scale]);
-    return geometryFromCorners(corners, view.get_framebuffer());
+    const vertices = actor.get_abs_allocation_vertices();
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < vertices.length; i++) {
+        const v = vertices[i];
+        const px = (v.x - layout.x) * scale;
+        const py = (v.y - layout.y) * scale;
+        if (!Number.isFinite(px) || !Number.isFinite(py))
+            return null;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+    }
+    return geometryFromExtents(minX, minY, maxX, maxY, view.get_framebuffer(), bleedPx);
 }
 
 /// Mirrors when Clutter paints an actor offscreen for its offscreen redirect. Its paint opacity is
@@ -100,39 +126,59 @@ function isBackdropOutsideOffscreen(actor) {
     return outermost !== null && !outermost.contains(global.window_group);
 }
 
-function geometryFromCorners(corners, framebuffer) {
-    if (!corners.flat().every(Number.isFinite))
-        return null;
+function geometryFromExtents(minX, minY, maxX, maxY, framebuffer, bleedPx = 0) {
+    const fbWidth = framebuffer.get_width();
+    const fbHeight = framebuffer.get_height();
 
-    const xs = corners.map(point => point[0]);
-    const ys = corners.map(point => point[1]);
-    const sourceX = Math.floor(Math.min(...xs) + PIXEL_EPSILON);
-    const sourceY = Math.floor(Math.min(...ys) + PIXEL_EPSILON);
-    const width = Math.max(1, Math.ceil(Math.max(...xs) - PIXEL_EPSILON) - sourceX);
-    const height = Math.max(1, Math.ceil(Math.max(...ys) - PIXEL_EPSILON) - sourceY);
+    const actorSourceX = Math.floor(minX + PIXEL_EPSILON);
+    const actorSourceY = Math.floor(minY + PIXEL_EPSILON);
+    const actorWidth = Math.max(1, Math.ceil(maxX - PIXEL_EPSILON) - actorSourceX);
+    const actorHeight = Math.max(1, Math.ceil(maxY - PIXEL_EPSILON) - actorSourceY);
 
-    const clippedSourceX = Math.max(0, sourceX);
-    const clippedSourceY = Math.max(0, sourceY);
-    const destinationX = clippedSourceX - sourceX;
-    const destinationY = clippedSourceY - sourceY;
-    const copyWidth = Math.max(0, Math.min(
-        width - destinationX,
-        framebuffer.get_width() - clippedSourceX
+    const actorClippedX = Math.max(0, actorSourceX);
+    const actorClippedY = Math.max(0, actorSourceY);
+    const destinationX = actorClippedX - actorSourceX;
+    const destinationY = actorClippedY - actorSourceY;
+    const actorCopyWidth = Math.max(0, Math.min(
+        actorWidth - destinationX,
+        fbWidth - actorClippedX
     ));
-    const copyHeight = Math.max(0, Math.min(
-        height - destinationY,
-        framebuffer.get_height() - clippedSourceY
+    const actorCopyHeight = Math.max(0, Math.min(
+        actorHeight - destinationY,
+        fbHeight - actorClippedY
     ));
+
+    // Extend sampling beyond the actor bounds inside the framebuffer so blur taps
+    // near thin edges (panel, dock, popups) see real surrounding pixels instead of clamping.
+    const bleed = Math.max(0, Math.round(bleedPx));
+    const padLeft = actorSourceX >= 0 && actorCopyWidth > 0
+        ? Math.min(bleed, actorClippedX) : 0;
+    const padTop = actorSourceY >= 0 && actorCopyHeight > 0
+        ? Math.min(bleed, actorClippedY) : 0;
+    const actorRight = actorSourceX + actorWidth;
+    const actorBottom = actorSourceY + actorHeight;
+    const padRight = actorRight <= fbWidth && actorCopyWidth > 0
+        ? Math.min(bleed, fbWidth - actorRight) : 0;
+    const padBottom = actorBottom <= fbHeight && actorCopyHeight > 0
+        ? Math.min(bleed, fbHeight - actorBottom) : 0;
 
     return {
-        sourceX: clippedSourceX,
-        sourceY: clippedSourceY,
+        sourceX: actorClippedX - padLeft,
+        sourceY: actorClippedY - padTop,
         destinationX,
         destinationY,
-        copyWidth,
-        copyHeight,
-        width,
-        height,
+        copyWidth: actorCopyWidth + padLeft + padRight,
+        copyHeight: actorCopyHeight + padTop + padBottom,
+        width: actorWidth + padLeft + padRight,
+        height: actorHeight + padTop + padBottom,
+        actorSourceX: actorClippedX,
+        actorSourceY: actorClippedY,
+        actorCopyWidth,
+        actorCopyHeight,
+        actorDestX: destinationX + padLeft,
+        actorDestY: destinationY + padTop,
+        actorWidth,
+        actorHeight,
     };
 }
 
@@ -169,16 +215,23 @@ function captureRectangles(paintContext, view, geometry) {
 }
 
 function coversCapture(rectangles, geometry) {
+    const targetX = geometry.actorSourceX;
+    const targetY = geometry.actorSourceY;
+    const targetW = geometry.actorCopyWidth;
+    const targetH = geometry.actorCopyHeight;
+    if (targetW <= 0 || targetH <= 0)
+        return true;
     if (rectangles.length === 1) {
         const rect = rectangles[0];
-        return rect.x === geometry.sourceX && rect.y === geometry.sourceY
-            && rect.width === geometry.copyWidth && rect.height === geometry.copyHeight;
+        return rect.x <= targetX && rect.y <= targetY
+            && rect.x + rect.width >= targetX + targetW
+            && rect.y + rect.height >= targetY + targetH;
     }
     const bounds = new Mtk.Rectangle({
-        x: geometry.sourceX,
-        y: geometry.sourceY,
-        width: geometry.copyWidth,
-        height: geometry.copyHeight,
+        x: targetX,
+        y: targetY,
+        width: targetW,
+        height: targetH,
     });
     const uncovered = Mtk.Region.create_rectangle(bounds);
     for (const rect of rectangles)
@@ -191,6 +244,7 @@ export const BackdropCaptureEffect = GObject.registerClass({
 }, class BackdropCaptureEffect extends Clutter.Effect {
     _init(contentActor, hiddenRelease) {
         super._init();
+        this.contentActor = contentActor;
         this.hiddenRelease = hiddenRelease;
         this.cloneRelease = new DelayedRelease(() => this.releaseClones());
         this.target = null;
@@ -200,6 +254,7 @@ export const BackdropCaptureEffect = GObject.registerClass({
         this.clonesPainted = 0;
         this.viewDestroyIds = new Map();
         this.actorGeometry = null;
+        this.blurEffect = null;
         this.output = new St.Widget();
         this.output.add_constraint(new Clutter.BindConstraint({
             source: contentActor,
@@ -208,6 +263,20 @@ export const BackdropCaptureEffect = GObject.registerClass({
         this.output.add_effect(new BackdropOutputEffect(this));
         this.output.connect('destroy', () => this.output = null);
         contentActor.add_child(this.output);
+    }
+
+    getBleedPixels(view) {
+        const blur = this.blurEffect;
+        const maxRadius = blur?.enabled ? (blur.unscaled_radius ?? 0) : 0;
+        if (maxRadius <= 0)
+            return 0;
+
+        const actor = this.get_actor();
+        const stage = actor?.get_stage();
+        const themeScale = stage ? St.ThemeContext.get_for_stage(stage).scale_factor : 1;
+        const scale = view ? view.get_scale() : (actor?.get_resource_scale() ?? 1);
+        const logicalBleed = Math.min(MAX_BLEED_LOGICAL, Math.ceil(maxRadius * themeScale * 0.75));
+        return Math.ceil(logicalBleed * scale);
     }
 
     ensureFramebuffer(targets, key, width, height, sourceFramebuffer, view) {
@@ -221,6 +290,7 @@ export const BackdropCaptureEffect = GObject.registerClass({
                 cached.usedHeight = height;
                 cached.framebuffer.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
                 cached.region.update(cached);
+                cached.needsFullCapture = true;
             }
             this.target = cached;
             return;
@@ -259,6 +329,7 @@ export const BackdropCaptureEffect = GObject.registerClass({
             usedHeight: height,
             region: new TextureRegion(pipeline, CAPTURE_TEXTURE_REGION),
             sourceFramebuffer: view ? sourceFramebuffer : null,
+            needsFullCapture: true,
         };
         this.target.region.update(this.target);
         targets.set(key, this.target);
@@ -310,13 +381,14 @@ export const BackdropCaptureEffect = GObject.registerClass({
         if (!actor.mapped)
             this.hiddenRelease.queue();
         let geometry;
+        const bleedPx = inClone ? 0 : this.getBleedPixels(view ?? painted_view);
         if (!view && !inClone && isBackdropOutsideOffscreen(actor)) {
             // an ancestor is painted offscreen, so capture what is behind it from the stage view
             view = painted_view;
             sourceFramebuffer = view.get_framebuffer();
-            geometry = viewCaptureGeometry(actor, view);
+            geometry = viewCaptureGeometry(actor, view, bleedPx);
         } else {
-            geometry = captureGeometry(actor, sourceFramebuffer);
+            geometry = captureGeometry(actor, sourceFramebuffer, bleedPx);
         }
         if (!geometry)
             return;
@@ -329,22 +401,55 @@ export const BackdropCaptureEffect = GObject.registerClass({
             this.ensureFramebuffer(this.cloneTargetsFor(view), this.clonesPainted++,
                 geometry.width, geometry.height, sourceFramebuffer, view);
         } else {
-            const actorGeometry = actor.get_abs_allocation_vertices()
-                .flatMap(vertex => [vertex.x, vertex.y, vertex.z]);
-            if (!this.actorGeometry?.every((value, i) => value === actorGeometry[i])) {
-                for (const target of this.targets.values())
+            const vertices = actor.get_abs_allocation_vertices();
+            let moved = !this.actorGeometry;
+            if (!moved) {
+                const prev = this.actorGeometry;
+                for (let i = 0; i < 4; i++) {
+                    const v = vertices[i];
+                    const base = i * 3;
+                    if (prev[base] !== v.x || prev[base + 1] !== v.y || prev[base + 2] !== v.z) {
+                        moved = true;
+                        break;
+                    }
+                }
+            }
+            if (moved) {
+                for (const target of this.targets.values()) {
                     target.geometry = null;
-                this.actorGeometry = actorGeometry;
+                    target.needsFullCapture = true;
+                }
+                const store = this.actorGeometry ?? (this.actorGeometry = new Float64Array(12));
+                for (let i = 0; i < 4; i++) {
+                    const v = vertices[i];
+                    const base = i * 3;
+                    store[base] = v.x;
+                    store[base + 1] = v.y;
+                    store[base + 2] = v.z;
+                }
             }
             this.ensureFramebuffer(this.targets, view,
                 geometry.width, geometry.height, sourceFramebuffer, view);
         }
 
+        const prevGeometry = this.target.geometry;
+        if (!prevGeometry
+            || prevGeometry.sourceX !== geometry.sourceX
+            || prevGeometry.sourceY !== geometry.sourceY
+            || prevGeometry.copyWidth !== geometry.copyWidth
+            || prevGeometry.copyHeight !== geometry.copyHeight)
+            this.target.needsFullCapture = true;
+
         this.target.geometry = geometry;
         this.target.inClone = inClone;
         this.target.lastUsed = GLib.get_monotonic_time();
         const rectangles = captureRectangles(paintContext, view, geometry);
-        for (const rect of rectangles) {
+        const fullCovered = coversCapture(rectangles, geometry);
+        const blitRects = this.target.needsFullCapture && fullCovered
+            && geometry.copyWidth > 0 && geometry.copyHeight > 0
+            ? [{ x: geometry.sourceX, y: geometry.sourceY, width: geometry.copyWidth, height: geometry.copyHeight }]
+            : rectangles;
+        for (const rect of blitRects) {
             if (rect.width <= 0 || rect.height <= 0)
                 continue;
             blitFramebuffer(sourceFramebuffer,
@@ -357,9 +462,11 @@ export const BackdropCaptureEffect = GObject.registerClass({
                 rect.height
             );
         }
+        if (fullCovered)
+            this.target.needsFullCapture = false;
 
         node.add_child(new Clutter.ActorNode(actor, -1));
-        if (rectangles.length > 0 && !coversCapture(rectangles, geometry))
+        if (rectangles.length > 0 && !fullCovered)
             queueBackdropRedraw(actor);
     }
 

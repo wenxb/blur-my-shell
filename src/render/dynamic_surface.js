@@ -108,7 +108,13 @@ export class DynamicPipeline {
             this.roundedPipeline.setStraightCorners(this.straightCorners);
         }
         this.connectPipelineChanged();
+        this.syncCaptureBlur();
         this.set_opacity_factor(this.opacityFactor, true);
+    }
+
+    syncCaptureBlur() {
+        if (this.captureEffect)
+            this.captureEffect.blurEffect = this.pipeline?.blur_effect ?? null;
     }
 
     create_background_with_effect(container, name) {
@@ -155,6 +161,7 @@ export class DynamicPipeline {
         this.pipelineId = this.pipeline?.pipeline_id ?? pipelineId;
         this.roundedPipeline?.update();
         this.connectPipelineChanged();
+        this.syncCaptureBlur();
         this.set_opacity_factor(this.opacityFactor, true);
     }
 
@@ -167,13 +174,17 @@ export class DynamicPipeline {
         this.pipelineChangedIds.push(
             this.pipelinesManager.connect(
                 `${pipelineId}::pipeline-updated`,
-                () => this.set_opacity_factor(this.opacityFactor, true)
+                () => {
+                    this.syncCaptureBlur();
+                    this.set_opacity_factor(this.opacityFactor, true);
+                }
             ),
             this.pipelinesManager.connect(
                 `${pipelineId}::pipeline-destroyed`,
                 () => {
                     this.pipelineId = this.pipeline.pipeline_id;
                     this.connectPipelineChanged();
+                    this.syncCaptureBlur();
                     this.set_opacity_factor(this.opacityFactor, true);
                 }
             )
@@ -255,6 +266,8 @@ export class DynamicPipeline {
         this.roundedPipeline?.destroy();
         this.roundedPipeline = null;
         this.pipeline?.destroy();
+        if (this.captureEffect)
+            this.captureEffect.blurEffect = null;
         this.captureEffect?.release();
         if (this.actor && this.captureEffect)
             this.actor.remove_effect(this.captureEffect);

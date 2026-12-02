@@ -1,23 +1,29 @@
 export function getKawaseConfiguration(radius) {
-    const variance = (radius / 4) ** 2;
-    const firstLevelVariance = 3 / 2;
+    // Match Gaussian standard deviation ~ radius / 2.5 (so radius 30..45 matches
+    // macOS material blur softness while keeping radius=0 crisp).
+    const variance = (radius / 2.5) ** 2;
+    // Effective variance of one 13-tap Jimenez downsample + 9-tap tent upsample level.
+    const firstLevelVariance = 4.25;
     if (variance <= firstLevelVariance)
         return { passes: 1, blend: variance / firstLevelVariance };
 
     let accumulatedVariance = firstLevelVariance;
     let passes = 2;
-    let levelVariance = 10;
-    while (accumulatedVariance + levelVariance < variance) {
+    let levelVariance = firstLevelVariance * 4;
+    while (accumulatedVariance + levelVariance < variance && passes < 7) {
         accumulatedVariance += levelVariance;
         levelVariance *= 4;
         passes++;
     }
 
-    return { passes, blend: (variance - accumulatedVariance) / levelVariance };
+    return {
+        passes,
+        blend: Math.min(1, (variance - accumulatedVariance) / levelVariance),
+    };
 }
 
 export function getKawaseInputBounds(bounds, width, height, scale, passes) {
-    // Cover the downsample and upsample taps, including linear filtering.
+    // Cover the 13-tap downsample and 9-tap tent upsample taps, including linear filtering.
     // Align the crop to the coarsest sampling grid.
     const alignment = 2 ** passes;
     // The complete filter chain reaches less than four coarsest-level pixels.
