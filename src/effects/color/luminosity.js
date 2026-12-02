@@ -9,6 +9,21 @@ const SHADER_SOURCE = utils.get_shader_source(Shell, SHADER_FILENAME, import.met
 const DEFAULT_PARAMS = {
     brightness_shift: 0., brightness_multiplicator: 1., contrast: 1., contrast_center: 0.5, saturation_multiplicator: 1., opacity_factor: 1.
 };
+const FUSED_PASS = utils.IS_IN_PREFERENCES ? null : {
+    functions: utils.get_shader_functions(SHADER_SOURCE),
+    uniforms: [
+        'brightness_shift',
+        'brightness_multiplicator',
+        'contrast',
+        'contrast_center',
+        'saturation_multiplicator',
+        'opacity_factor',
+    ],
+    call: prefix => `bms_luminosity(color, ${prefix}brightness_shift, `
+        + `${prefix}brightness_multiplicator, ${prefix}contrast, `
+        + `${prefix}contrast_center, ${prefix}saturation_multiplicator, `
+        + `${prefix}opacity_factor)`,
+};
 
 
 const LUMINOSITY_EFFECT_META = {
@@ -80,6 +95,10 @@ const LuminosityEffectClass = utils.IS_IN_PREFERENCES ? null : class LuminosityE
             return DEFAULT_PARAMS;
         }
 
+        static get fused_pass() {
+            return FUSED_PASS;
+        }
+
         get brightness_shift() {
             return this._brightness_shift;
         }
@@ -91,7 +110,7 @@ const LuminosityEffectClass = utils.IS_IN_PREFERENCES ? null : class LuminosityE
             if (this._brightness_shift !== brightnessShift) {
                 this._brightness_shift = brightnessShift;
 
-                uniforms.set_uniform(this, 'brightness_shift', parseFloat(this._brightness_shift - 1e-6));
+                uniforms.set_uniform(this, 'brightness_shift', parseFloat(this._brightness_shift));
             }
         }
 
@@ -107,10 +126,7 @@ const LuminosityEffectClass = utils.IS_IN_PREFERENCES ? null : class LuminosityE
             if (this._brightness_multiplicator !== brightnessMultiplicator) {
                 this._brightness_multiplicator = brightnessMultiplicator;
 
-                let brightness_mul = 600.;
-                if (brightnessMultiplicator < 1.995)
-                    brightness_mul = 3. * (1. / (1. - (brightnessMultiplicator / 2.) ** 2) - 1.);
-                uniforms.set_uniform(this, 'brightness_multiplicator', parseFloat(brightness_mul - 1e-6));
+                uniforms.set_uniform(this, 'brightness_multiplicator', parseFloat(this._brightness_multiplicator));
             }
         }
 
@@ -123,7 +139,7 @@ const LuminosityEffectClass = utils.IS_IN_PREFERENCES ? null : class LuminosityE
             if (this._contrast !== contrast) {
                 this._contrast = contrast;
 
-                uniforms.set_uniform(this, 'contrast', parseFloat(this._contrast - 1e-6));
+                uniforms.set_uniform(this, 'contrast', parseFloat(this._contrast));
             }
         }
 
@@ -138,7 +154,7 @@ const LuminosityEffectClass = utils.IS_IN_PREFERENCES ? null : class LuminosityE
             if (this._contrast_center !== contrastCenter) {
                 this._contrast_center = contrastCenter;
 
-                uniforms.set_uniform(this, 'contrast_center', parseFloat(this._contrast_center - 1e-6));
+                uniforms.set_uniform(this, 'contrast_center', parseFloat(this._contrast_center));
             }
         }
 
@@ -153,10 +169,7 @@ const LuminosityEffectClass = utils.IS_IN_PREFERENCES ? null : class LuminosityE
             if (this._saturation_multiplicator !== saturationMultiplicator) {
                 this._saturation_multiplicator = saturationMultiplicator;
 
-                let saturation_mul = 600.;
-                if (saturationMultiplicator < 1.995)
-                    saturation_mul = 3. * (1. / (1. - (saturationMultiplicator / 2.) ** 2) - 1.);
-                uniforms.set_uniform(this, 'saturation_multiplicator', parseFloat(saturation_mul - 1e-6));
+                uniforms.set_uniform(this, 'saturation_multiplicator', parseFloat(this._saturation_multiplicator));
             }
         }
 

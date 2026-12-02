@@ -1,10 +1,12 @@
 uniform sampler2D tex;
 uniform float opacity_factor;
 
-vec3 hsl_to_rgb(vec3 c) {
-    vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
-    vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
-    return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+vec3 hsl_to_rgb(vec3 hsl) {
+    float h = fract(hsl.x);
+    float s = clamp(hsl.y, 0.0, 1.0);
+    float l = clamp(hsl.z, 0.0, 1.0);
+    vec3 rgb = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+    return l + s * (rgb - 0.5) * (1.0 - abs(2.0 * l - 1.0));
 }
 
 void main(void) {
@@ -15,6 +17,6 @@ void main(void) {
         return;
     }
 
-    vec4 rgba = vec4(hsl_to_rgb(hsla.rgb / hsla.a) * hsla.a, hsla.a);
+    vec4 rgba = vec4(hsl_to_rgb(clamp(hsla.rgb / hsla.a, 0.0, 1.0)) * hsla.a, hsla.a);
     cogl_color_out = mix(hsla, rgba, opacity_factor);
 }

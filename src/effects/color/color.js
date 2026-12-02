@@ -101,6 +101,10 @@ const ColorEffectClass = utils.IS_IN_PREFERENCES ? null : class ColorEffect exte
             return FUSED_PASS;
         }
 
+        set(params) {
+            utils.setup_params(this, params);
+        }
+
         get red() {
             return this._red;
         }
@@ -110,7 +114,7 @@ const ColorEffectClass = utils.IS_IN_PREFERENCES ? null : class ColorEffect exte
             if (this._red !== red) {
                 this._red = red;
 
-                uniforms.set_uniform(this, 'red', parseFloat(this._red - 1e-6));
+                uniforms.set_uniform(this, 'red', parseFloat(this._red));
             }
         }
 
@@ -123,7 +127,7 @@ const ColorEffectClass = utils.IS_IN_PREFERENCES ? null : class ColorEffect exte
             if (this._green !== green) {
                 this._green = green;
 
-                uniforms.set_uniform(this, 'green', parseFloat(this._green - 1e-6));
+                uniforms.set_uniform(this, 'green', parseFloat(this._green));
             }
         }
 
@@ -136,7 +140,7 @@ const ColorEffectClass = utils.IS_IN_PREFERENCES ? null : class ColorEffect exte
             if (this._blue !== blue) {
                 this._blue = blue;
 
-                uniforms.set_uniform(this, 'blue', parseFloat(this._blue - 1e-6));
+                uniforms.set_uniform(this, 'blue', parseFloat(this._blue));
             }
         }
 
@@ -149,7 +153,7 @@ const ColorEffectClass = utils.IS_IN_PREFERENCES ? null : class ColorEffect exte
             if (this._blend !== blend) {
                 this._blend = blend;
 
-                uniforms.set_uniform(this, 'blend', parseFloat(this._blend - 1e-6));
+                uniforms.set_uniform(this, 'blend', parseFloat(this._blend));
                 this.set_enabled(this.blend > 0);
             }
         }

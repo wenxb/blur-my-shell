@@ -33,20 +33,53 @@ const int SATURATION = 15;
 const int COLOR = 16;
 const int LUMINOSITY = 17;
 
-vec3 rgb_to_hsl(vec3 c) {
-    vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
-    vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
-    vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
-
-    float d = q.x - min(q.w, q.y);
-    float e = 1.0e-10;
-    return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
+float img_lum(vec3 c) {
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
 }
 
-vec3 hsl_to_rgb(vec3 c) {
-    vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
-    vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
-    return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+vec3 img_clip_color(vec3 c) {
+    float l = img_lum(c);
+    float n = min(min(c.r, c.g), c.b);
+    float x = max(max(c.r, c.g), c.b);
+    if (n < 0.0)
+        c = vec3(l) + ((c - vec3(l)) * l) / max(l - n, 1e-5);
+    if (x > 1.0)
+        c = vec3(l) + ((c - vec3(l)) * (1.0 - l)) / max(x - l, 1e-5);
+    return clamp(c, 0.0, 1.0);
+}
+
+vec3 img_set_lum(vec3 c, float l) {
+    float d = l - img_lum(c);
+    return img_clip_color(c + vec3(d));
+}
+
+float img_sat(vec3 c) {
+    return max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b);
+}
+
+vec3 img_set_sat(vec3 c, float s) {
+    float cmin = min(min(c.r, c.g), c.b);
+    float cmax = max(max(c.r, c.g), c.b);
+    float d = cmax - cmin;
+    if (d <= 1e-5)
+        return vec3(0.0);
+    return (c - vec3(cmin)) * (s / d);
+}
+
+float color_dodge_channel(float base, float _blend) {
+    if (base <= 0.0)
+        return 0.0;
+    if (_blend >= 1.0)
+        return 1.0;
+    return min(1.0, base / (1.0 - _blend));
+}
+
+float color_burn_channel(float base, float _blend) {
+    if (base >= 1.0)
+        return 1.0;
+    if (_blend <= 0.0)
+        return 0.0;
+    return 1.0 - min(1.0, (1.0 - base) / _blend);
 }
 
 float soft_light_channel(float base, float _blend) {
@@ -54,8 +87,8 @@ float soft_light_channel(float base, float _blend) {
         return base - (1.0 - 2.0 * _blend) * base * (1.0 - base);
     } else {
         float d = (base < 0.25)
-        ? ((16.0 * base - 12.0) * base + 4.0) * base
-        : sqrt(base);
+            ? ((16.0 * base - 12.0) * base + 4.0) * base
+            : sqrt(max(base, 0.0));
         return base + (2.0 * _blend - 1.0) * (d - base);
     }
 }
@@ -72,10 +105,22 @@ vec3 get_blend(vec3 base, vec3 _blend) {
     }
     if (mode == DARKEN) return min(base, _blend);
     if (mode == LIGHTEN) return max(base, _blend);
-    if (mode == PLUS_DARKER) return base + _blend - vec3(1.0);
-    if (mode == PLUS_LIGHTER) return base + _blend;
-    if (mode == COLOR_DODGE) return base / max(vec3(1e-6), 1.0 - _blend);
-    if (mode == COLOR_BURN) return 1.0 - (1.0 - base) / max(vec3(1e-6), _blend);
+    if (mode == PLUS_DARKER) return clamp(base + _blend - vec3(1.0), 0.0, 1.0);
+    if (mode == PLUS_LIGHTER) return clamp(base + _blend, 0.0, 1.0);
+    if (mode == COLOR_DODGE) {
+        return vec3(
+            color_dodge_channel(base.r, _blend.r),
+            color_dodge_channel(base.g, _blend.g),
+            color_dodge_channel(base.b, _blend.b)
+        );
+    }
+    if (mode == COLOR_BURN) {
+        return vec3(
+            color_burn_channel(base.r, _blend.r),
+            color_burn_channel(base.g, _blend.g),
+            color_burn_channel(base.b, _blend.b)
+        );
+    }
     if (mode == HARD_LIGHT) {
         vec3 result;
         result.r = _blend.r < 0.5 ? (2.0 * base.r * _blend.r) : (1.0 - 2.0 * (1.0 - base.r) * (1.0 - _blend.r));
@@ -84,31 +129,23 @@ vec3 get_blend(vec3 base, vec3 _blend) {
         return result;
     }
     if (mode == SOFT_LIGHT) {
-        return vec3(soft_light_channel(base.r, _blend.r), soft_light_channel(base.g, _blend.g), soft_light_channel(base.b, _blend.b));
+        return vec3(
+            soft_light_channel(base.r, _blend.r),
+            soft_light_channel(base.g, _blend.g),
+            soft_light_channel(base.b, _blend.b)
+        );
     }
     if (mode == DIFFERENCE) return abs(base - _blend);
-    if (mode == EXCLUSION) return 0.5 - 2.0 * (base - 0.5) * (_blend - 0.5);
-    if (mode == HUE) {
-        vec3 base_hsl = rgb_to_hsl(base);
-        vec3 blend_hsl = rgb_to_hsl(_blend);
-        return hsl_to_rgb(vec3(blend_hsl.x, base_hsl.y, base_hsl.z));
-    }
-    if (mode == SATURATION) {
-        vec3 base_hsl = rgb_to_hsl(base);
-        vec3 blend_hsl = rgb_to_hsl(_blend);
-        return hsl_to_rgb(vec3(base_hsl.x, blend_hsl.y, base_hsl.z));
-    }
-    if (mode == COLOR) {
-        vec3 base_hsl = rgb_to_hsl(base);
-        vec3 blend_hsl = rgb_to_hsl(_blend);
-        return hsl_to_rgb(vec3(blend_hsl.x, blend_hsl.y, base_hsl.z));
-    }
-    if (mode == LUMINOSITY) {
-        vec3 base_hsl = rgb_to_hsl(base);
-        vec3 blend_hsl = rgb_to_hsl(_blend);
-        return hsl_to_rgb(vec3(base_hsl.x, base_hsl.y, blend_hsl.z));
-    }
-    return _blend; // For NORMAL
+    if (mode == EXCLUSION) return base + _blend - 2.0 * base * _blend;
+    if (mode == HUE)
+        return img_set_lum(img_set_sat(_blend, img_sat(base)), img_lum(base));
+    if (mode == SATURATION)
+        return img_set_lum(img_set_sat(base, img_sat(_blend)), img_lum(base));
+    if (mode == COLOR)
+        return img_set_lum(_blend, img_lum(base));
+    if (mode == LUMINOSITY)
+        return img_set_lum(base, img_lum(_blend));
+    return _blend;
 }
 
 void main() {
@@ -139,11 +176,11 @@ void main() {
     }
 
     vec4 image = texture2D(cogl_sampler1, image_position);
-    vec3 image_color = image.a > 0.0 ? image.rgb / image.a : vec3(0.0);
+    vec3 image_color = image.a > 0.0 ? clamp(image.rgb / image.a, 0.0, 1.0) : vec3(0.0);
 
-    vec3 pix_color = c.rgb / c.a;
-    vec3 result = get_blend(pix_color, image_color);
-    float amount = blend * opacity_factor * image.a;
+    vec3 pix_color = clamp(c.rgb / c.a, 0.0, 1.0);
+    vec3 result = clamp(get_blend(pix_color, image_color), 0.0, 1.0);
+    float amount = clamp(blend * opacity_factor * image.a, 0.0, 1.0);
 
     cogl_color_out = vec4(mix(pix_color, result, amount) * c.a, c.a);
 }

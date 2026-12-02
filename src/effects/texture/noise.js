@@ -74,8 +74,8 @@ const NoiseEffectClass = utils.IS_IN_PREFERENCES ? null : class NoiseEffect exte
             if (this._noise !== noise) {
                 this._noise = noise;
 
-                uniforms.set_uniform(this, 'noise', parseFloat(this._noise - 1e-6));
-                this.set_enabled(this.noise > 0. && this.lightness != 1);
+                uniforms.set_uniform(this, 'noise', parseFloat(this._noise));
+                this.set_enabled(this.noise > 0.);
             }
         }
 
@@ -88,8 +88,8 @@ const NoiseEffectClass = utils.IS_IN_PREFERENCES ? null : class NoiseEffect exte
             if (this._lightness !== lightness) {
                 this._lightness = lightness;
 
-                uniforms.set_uniform(this, 'lightness', parseFloat(this._lightness - 1e-6));
-                this.set_enabled(this.noise > 0. && this.lightness != 1);
+                uniforms.set_uniform(this, 'lightness', parseFloat(this._lightness));
+                this.set_enabled(this.noise > 0.);
             }
         }
 

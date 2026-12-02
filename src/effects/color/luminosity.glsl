@@ -6,35 +6,57 @@ uniform float contrast_center;
 uniform float saturation_multiplicator;
 uniform float opacity_factor;
 
-vec3 hsl_to_rgb(vec3 c) {
-    vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
-    vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
-    return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+float bms_lum_y(vec3 c) {
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
 }
 
-vec3 rgb_to_hsl(vec3 c) {
-    vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
-    vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
-    vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+vec3 bms_lum_clip(vec3 c) {
+    float l = bms_lum_y(c);
+    float n = min(min(c.r, c.g), c.b);
+    float x = max(max(c.r, c.g), c.b);
+    if (n < 0.0)
+        c = vec3(l) + ((c - vec3(l)) * l) / max(l - n, 1e-5);
+    if (x > 1.0)
+        c = vec3(l) + ((c - vec3(l)) * (1.0 - l)) / max(x - l, 1e-5);
+    return clamp(c, 0.0, 1.0);
+}
 
-    float d = q.x - min(q.w, q.y);
-    float e = 1.0e-10;
-    return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
+vec4 bms_luminosity(
+    vec4 c,
+    float b_shift,
+    float b_mul,
+    float c_factor,
+    float c_center,
+    float sat_mul,
+    float op_factor
+) {
+    if (c.a <= 0.0)
+        return c;
+
+    vec3 rgb = clamp(c.rgb / c.a, 0.0, 1.0);
+
+    // Perceptual luminance adjustment preserving hue and clean gamut bounds.
+    float y0 = bms_lum_y(rgb);
+    float y1 = clamp(y0 * b_mul, 0.0, 1.0);
+    y1 = clamp((y1 - c_center) * c_factor + c_center + b_shift, 0.0, 1.0);
+    vec3 toned = bms_lum_clip(rgb + vec3(y1 - y0));
+
+    // Rec.709 luminance-preserving saturation (CoreAnimation colorSaturate matrix).
+    float yt = bms_lum_y(toned);
+    toned = bms_lum_clip(mix(vec3(yt), toned, sat_mul));
+
+    vec4 effect_color = vec4(toned * c.a, c.a);
+    return mix(c, effect_color, clamp(op_factor, 0.0, 1.0));
 }
 
 void main() {
-    vec4 c = bms_texture2D(tex, cogl_tex_coord_in[0].st);
-
-    if (c.a <= 0.0) {
-        cogl_color_out = c;
-        return;
-    }
-
-    vec3 pix_hsl = rgb_to_hsl(c.rgb / c.a);
-    pix_hsl.z = clamp(pix_hsl.z * brightness_multiplicator, 0., 1.);
-    pix_hsl.z = clamp((pix_hsl.z - contrast_center) * contrast + contrast_center + brightness_shift, 0., 1.);
-    pix_hsl.y = clamp(pix_hsl.y * saturation_multiplicator, 0., 1.);
-
-    vec4 effect_color = vec4(hsl_to_rgb(pix_hsl) * c.a, c.a);
-    cogl_color_out = mix(c, effect_color, opacity_factor);
+    cogl_color_out = bms_luminosity(
+        bms_texture2D(tex, cogl_tex_coord_in[0].st),
+        brightness_shift,
+        brightness_multiplicator,
+        contrast,
+        contrast_center,
+        saturation_multiplicator,
+        opacity_factor
+    );
 }
