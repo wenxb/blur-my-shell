@@ -13,6 +13,8 @@ export class DynamicPipeline {
         this.pipelineId = pipelineId;
         this.cornerRadius = options.corner_radius ?? null;
         this.getCorners = options.get_corners;
+        this.blurOnly = Boolean(options.blur_only);
+        this.maxBlurRadius = options.max_blur_radius ?? null;
         this.straightCorners = false;
         this.opacityFactor = 1;
         this.actor = null;
@@ -95,6 +97,8 @@ export class DynamicPipeline {
             {
                 on_effect_updated: () => this.set_opacity_factor(this.opacityFactor, true),
                 blur_input: this.captureEffect,
+                blur_only: this.blurOnly,
+                max_blur_radius: this.maxBlurRadius,
             }
         );
         this.pipelineId = this.pipeline.pipeline_id;

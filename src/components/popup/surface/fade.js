@@ -15,7 +15,8 @@ export const PopupBlurSurfaceFade = class PopupBlurSurfaceFade {
 
         for (let actor = this.target; actor && actor !== this.parent; actor = actor.get_parent())
             opacity = this.apply_actor_opacity(opacity, actor, visited);
-        opacity = this.apply_actor_opacity(opacity, this.root_actor, visited);
+        if (!this.root_actor.contains(this.parent))
+            opacity = this.apply_actor_opacity(opacity, this.root_actor, visited);
 
         // the blur shares the parent, so a transparent parent hides it already, and the magnifier
         // shows the UI through a clone while keeping it transparent

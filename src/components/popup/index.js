@@ -360,6 +360,13 @@ export const PopupBlur = class PopupBlur {
         let actor = target;
         let child = null;
         for (let parent = actor.get_parent(); parent; parent = actor.get_parent()) {
+            // Place a modal dialog card's blur inside backgroundStack so it sits
+            // above the dialog's full-screen blur backdrop and _lightbox dimming.
+            if (parent === Main.layoutManager.modalDialogGroup
+                && actor.backgroundStack && actor.dialogLayout
+                && actor.backgroundStack.contains(target))
+                return { parent: actor.backgroundStack, sibling: actor.dialogLayout };
+
             if (overlay_groups.includes(parent))
                 return { parent, sibling: actor };
 

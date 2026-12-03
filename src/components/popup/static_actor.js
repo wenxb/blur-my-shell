@@ -35,7 +35,7 @@ export const PopupBlurStaticActor = class PopupBlurStaticActor {
             height: 0,
         });
         this.background_group.hide();
-        if (this.parent === Main.layoutManager.modalDialogGroup) {
+        if (Main.layoutManager.modalDialogGroup.contains(this.parent)) {
             this.allocation_constraint = new PopupBlurAllocation();
             this.background_group.add_constraint(this.allocation_constraint);
         }

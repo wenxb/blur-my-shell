@@ -43,7 +43,11 @@ export class DialogBackdrops {
         const pipeline = new DynamicPipeline(
             this.effects_manager,
             global.blur_my_shell._pipelines_manager,
-            get_pipeline_id(this.settings.popup)
+            get_pipeline_id(this.settings.popup),
+            {
+                blur_only: true,
+                max_blur_radius: 44,
+            }
         );
         const actor = pipeline.create_actor(BACKDROP_NAME);
         actor.add_constraint(new Clutter.BindConstraint({

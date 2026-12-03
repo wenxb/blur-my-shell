@@ -259,7 +259,7 @@ export const PopupBlurSurfacePlacement = class PopupBlurSurfacePlacement {
             return false;
 
         const blur_actor = this.surface.blur_actor;
-        if (this.surface.parent === Main.layoutManager.modalDialogGroup
+        if (Main.layoutManager.modalDialogGroup.contains(this.surface.parent)
             && (!this.allocation_constraint || this.width !== local.width || this.height !== local.height)) {
             if (!this.allocation_constraint) {
                 this.allocation_constraint = new PopupBlurAllocation();

@@ -28,6 +28,8 @@ export const Pipeline = class Pipeline {
         this.effects = [];
         this.on_effect_updated = options.on_effect_updated ?? (() => {});
         this.blur_input = options.blur_input ?? null;
+        this.blur_only = Boolean(options.blur_only);
+        this.max_blur_radius = options.max_blur_radius ?? null;
         this.actor = null;
         this.actor_destroy_id = null;
         this.child_added_id = null;
@@ -190,16 +192,37 @@ export const Pipeline = class Pipeline {
         if (!this.actor)
             return;
 
-        pipeline.effects.forEach(effect => {
-            if (effect.type === 'pixelize')
-                this.build_pixelize_effect(effect);
-            else if (effect.type === 'refraction')
-                this.build_refraction_effect(effect);
-            else if (Object.hasOwn(this.effects_manager.PIPELINE_EFFECTS, effect.type))
-                this.build_effect(effect);
-            else
-                this._warn(`could not add effect to actor, effect "${effect.type}" not found`);
-        });
+        if (this.blur_only) {
+            const blur_effects = pipeline.effects.filter(
+                effect => effect.type === 'dual_kawase_blur'
+            );
+            if (blur_effects.length > 0) {
+                blur_effects.forEach(effect => this.build_effect(effect));
+            } else {
+                const params = {
+                    ...this.get_default_params('dual_kawase_blur'),
+                    unscaled_radius: Math.min(32, this.max_blur_radius ?? 32),
+                    brightness: 1,
+                };
+                const effect = this.effects_manager.new_dual_kawase_blur_effect(params);
+                effect._bms_effect_type = 'dual_kawase_blur';
+                effect._bms_effect_id = null;
+                effect._bms_effect_params = params;
+                effect._bms_pixelize_role = null;
+                this.effects.push(effect);
+            }
+        } else {
+            pipeline.effects.forEach(effect => {
+                if (effect.type === 'pixelize')
+                    this.build_pixelize_effect(effect);
+                else if (effect.type === 'refraction')
+                    this.build_refraction_effect(effect);
+                else if (Object.hasOwn(this.effects_manager.PIPELINE_EFFECTS, effect.type))
+                    this.build_effect(effect);
+                else
+                    this._warn(`could not add effect to actor, effect "${effect.type}" not found`);
+            });
+        }
         this.effects.reverse();
 
         this.effects.forEach(effect => {
@@ -290,30 +313,46 @@ export const Pipeline = class Pipeline {
             this.pipeline_id + '::effect-' + effect_infos.id + '-key-removed', (_, key) => {
                 if (!this.is_effect_param_supported(effect, key))
                     return;
-                const default_value = this.get_effect_default_param(effect, key);
-                effect._bms_effect_params[key] = default_value;
-                this.set_effect_param(effect, key, default_value);
+                const value = this.normalize_effect_param(
+                    effect._bms_effect_type,
+                    key,
+                    this.get_effect_default_param(effect, key)
+                );
+                effect._bms_effect_params[key] = value;
+                this.set_effect_param(effect, key, value);
                 this.on_effect_updated();
             }
         );
         effect._effect_key_updated_id = this.pipelines_manager.connect(
-            this.pipeline_id + '::effect-' + effect_infos.id + '-key-updated', (_, key, value) => {
+            this.pipeline_id + '::effect-' + effect_infos.id + '-key-updated', (_, key, raw_value) => {
                 if (!this.is_effect_param_supported(effect, key))
                     return;
+                const value = this.normalize_effect_param(effect._bms_effect_type, key, raw_value);
                 effect._bms_effect_params[key] = value;
                 this.set_effect_param(effect, key, value);
                 this.on_effect_updated();
             }
         );
         effect._effect_key_added_id = this.pipelines_manager.connect(
-            this.pipeline_id + '::effect-' + effect_infos.id + '-key-added', (_, key, value) => {
+            this.pipeline_id + '::effect-' + effect_infos.id + '-key-added', (_, key, raw_value) => {
                 if (!this.is_effect_param_supported(effect, key))
                     return;
+                const value = this.normalize_effect_param(effect._bms_effect_type, key, raw_value);
                 effect._bms_effect_params[key] = value;
                 this.set_effect_param(effect, key, value);
                 this.on_effect_updated();
             }
         );
+    }
+
+    normalize_effect_param(effect_type, key, value) {
+        if (!this.blur_only || effect_type !== 'dual_kawase_blur')
+            return value;
+        if (key === 'brightness')
+            return 1;
+        if (key === 'unscaled_radius' && this.max_blur_radius !== null)
+            return Math.min(value, this.max_blur_radius);
+        return value;
     }
 
     get_effect_params(effect_infos) {
@@ -323,10 +362,16 @@ export const Pipeline = class Pipeline {
                 ([key]) => Object.hasOwn(defaults, key)
             )
         );
-        return {
+        const merged = {
             ...defaults,
             ...params,
         };
+        if (this.blur_only && effect_infos.type === 'dual_kawase_blur') {
+            merged.brightness = 1;
+            if (this.max_blur_radius !== null)
+                merged.unscaled_radius = Math.min(merged.unscaled_radius, this.max_blur_radius);
+        }
+        return merged;
     }
 
     get_default_params(effect_type) {
@@ -402,7 +447,10 @@ export const Pipeline = class Pipeline {
             effect._effect_key_removed_id,
             effect._effect_key_updated_id,
             effect._effect_key_added_id
-        ].forEach(id => this.pipelines_manager.disconnect(id));
+        ].forEach(id => {
+            if (id)
+                this.pipelines_manager.disconnect(id);
+        });
         delete effect._effect_key_removed_id;
         delete effect._effect_key_updated_id;
         delete effect._effect_key_added_id;
