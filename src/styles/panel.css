@@ -13,36 +13,55 @@
 * `.dark-panel`
 */
 #panel.dark-panel {
-    background-color: rgba(44, 44, 44, 0.14) !important;
+    background-color: rgba(20, 20, 20, 0.08) !important;
     box-shadow: none !important;
     transition-duration: 500ms;
 }
 
 #panel.dark-panel .panel-button,
-#panel.dark-panel .panel-button.clock-display {
-    color: rgba(255, 255, 255, 0.95);
+#panel.dark-panel .panel-button.clock-display,
+#panel.dark-panel .system-status-icon {
+    color: rgba(255, 255, 255, 0.95) !important;
+}
+
+#panel.dark-panel .privacy-indicator,
+#panel.dark-panel .system-status-icon.privacy-indicator {
+    color: #ff7800 !important;
 }
 
 #panel.dark-panel .panel-button#panelActivities .workspace-dot {
-    background-color: rgba(255, 255, 255, 0.95);
+    background-color: rgba(255, 255, 255, 0.95) !important;
 }
 
 /*
 * `.light-panel`
 */
 #panel.light-panel {
-    background-color: rgba(255, 255, 255, 0.12) !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
     box-shadow: none !important;
     transition-duration: 500ms;
 }
 
 #panel.light-panel .panel-button,
-#panel.light-panel .panel-button.clock-display {
-    color: rgba(0, 0, 0, 0.92);
+#panel.light-panel .panel-button.clock-display,
+#panel.light-panel .system-status-icon {
+    color: rgba(0, 0, 0, 0.92) !important;
+}
+
+#panel.light-panel .panel-button.screen-recording-indicator,
+#panel.light-panel .panel-button.screen-recording-indicator .system-status-icon,
+#panel.light-panel .panel-button.screen-sharing-indicator,
+#panel.light-panel .panel-button.screen-sharing-indicator .system-status-icon {
+    color: #ffffff !important;
+}
+
+#panel.light-panel .privacy-indicator,
+#panel.light-panel .system-status-icon.privacy-indicator {
+    color: #da4816 !important;
 }
 
 #panel.light-panel .panel-button#panelActivities .workspace-dot {
-    background-color: rgba(0, 0, 0, 0.90);
+    background-color: rgba(0, 0, 0, 0.90) !important;
 }
 
 #panel.light-panel .panel-button:hover,
