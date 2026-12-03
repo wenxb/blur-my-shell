@@ -128,6 +128,146 @@
                             }>
                         ]>
                     },
+                    'pipeline_macos_overview': {
+                        'name': <'macOS Overview Dark'>,
+                        'effects': <[
+                            <{
+                                'type': <'dual_kawase_blur'>,
+                                'id': <'effect_macos_overview_blur'>,
+                                'params': <{
+                                    'unscaled_radius': <56>,
+                                    'brightness': <1.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'vibrancy'>,
+                                'id': <'effect_macos_overview_vibrancy'>,
+                                'params': <{
+                                    'saturation': <1.22>,
+                                    'brightness': <-0.02>,
+                                    'contrast': <0.96>,
+                                    'luminance_min': <0.05>,
+                                    'luminance_max': <0.55>,
+                                    'tint_color': <(0.10, 0.10, 0.10, 0.36)>,
+                                    'blend_color': <(0.0, 0.0, 0.0, 0.0)>,
+                                    'blend_mode': <0>,
+                                    'grain': <0.01>
+                                }>
+                            }>
+                        ]>
+                    },
+                    'pipeline_macos_panel_dark': {
+                        'name': <'macOS Menu Bar'>,
+                        'effects': <[
+                            <{
+                                'type': <'dual_kawase_blur'>,
+                                'id': <'effect_macos_panel_dark_blur'>,
+                                'params': <{
+                                    'unscaled_radius': <84>,
+                                    'brightness': <1.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'vibrancy'>,
+                                'id': <'effect_macos_panel_dark_vibrancy'>,
+                                'params': <{
+                                    'saturation': <1.25>,
+                                    'brightness': <-0.02>,
+                                    'contrast': <0.96>,
+                                    'luminance_min': <0.04>,
+                                    'luminance_max': <0.60>,
+                                    'tint_color': <(0.08, 0.08, 0.08, 0.24)>,
+                                    'blend_color': <(0.0, 0.0, 0.0, 0.0)>,
+                                    'blend_mode': <0>,
+                                    'grain': <0.008>
+                                }>
+                            }>
+                        ]>
+                    },
+                    'pipeline_macos_panel_light': {
+                        'name': <'macOS Menu Bar (Light)'>,
+                        'effects': <[
+                            <{
+                                'type': <'dual_kawase_blur'>,
+                                'id': <'effect_macos_panel_light_blur'>,
+                                'params': <{
+                                    'unscaled_radius': <84>,
+                                    'brightness': <1.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'vibrancy'>,
+                                'id': <'effect_macos_panel_light_vibrancy'>,
+                                'params': <{
+                                    'saturation': <1.2>,
+                                    'brightness': <0.0>,
+                                    'contrast': <0.96>,
+                                    'luminance_min': <0.16>,
+                                    'luminance_max': <0.96>,
+                                    'tint_color': <(0.97, 0.97, 0.97, 0.34)>,
+                                    'blend_color': <(0.95, 0.95, 0.95, 0.08)>,
+                                    'blend_mode': <2>,
+                                    'grain': <0.008>
+                                }>
+                            }>
+                        ]>
+                    },
+                    'pipeline_macos_dock_light': {
+                        'name': <'macOS Dock Light'>,
+                        'effects': <[
+                            <{
+                                'type': <'dual_kawase_blur'>,
+                                'id': <'effect_macos_dock_light_blur'>,
+                                'params': <{
+                                    'unscaled_radius': <52>,
+                                    'brightness': <1.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'vibrancy'>,
+                                'id': <'effect_macos_dock_light_vibrancy'>,
+                                'params': <{
+                                    'saturation': <1.32>,
+                                    'brightness': <0.02>,
+                                    'contrast': <0.96>,
+                                    'luminance_min': <0.06>,
+                                    'luminance_max': <0.97>,
+                                    'tint_color': <(0.98, 0.98, 0.98, 0.34)>,
+                                    'blend_color': <(0.96, 0.96, 0.96, 0.08)>,
+                                    'blend_mode': <2>,
+                                    'grain': <0.01>
+                                }>
+                            }>
+                        ]>
+                    },
+                    'pipeline_macos_dock_dark': {
+                        'name': <'macOS Dock Dark'>,
+                        'effects': <[
+                            <{
+                                'type': <'dual_kawase_blur'>,
+                                'id': <'effect_macos_dock_dark_blur'>,
+                                'params': <{
+                                    'unscaled_radius': <52>,
+                                    'brightness': <1.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'vibrancy'>,
+                                'id': <'effect_macos_dock_dark_vibrancy'>,
+                                'params': <{
+                                    'saturation': <1.28>,
+                                    'brightness': <0.0>,
+                                    'contrast': <0.96>,
+                                    'luminance_min': <0.08>,
+                                    'luminance_max': <0.56>,
+                                    'tint_color': <(0.20, 0.20, 0.20, 0.46)>,
+                                    'blend_color': <(0.24, 0.24, 0.24, 0.16)>,
+                                    'blend_mode': <1>,
+                                    'grain': <0.01>
+                                }>
+                            }>
+                        ]>
+                    },
                     'pipeline_liquid_glass': {
                         'name': <'Liquid Glass'>,
                         'effects': <[
@@ -273,32 +413,32 @@
         </key>
         <!-- PIPELINE -->
         <key type="s" name="pipeline">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_overview"</default>
             <summary>String, the name of the pipeline to use. It must exist, else "pipeline_default" will be used</summary>
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>true</default>
+            <default>false</default>
             <summary>Whether to select the Overview pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_macos_light"</default>
+            <default>"pipeline_macos_overview"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_macos_dark"</default>
+            <default>"pipeline_macos_overview"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- STYLE COMPONENTS -->
         <key type="i" name="style-components">
-            <default>4</default>
+            <default>2</default>
             <summary>Enum to select the style of the components in overview (0 not styled, 1 light, 2 dark, 3 transparent, 4 automatic)</summary>
         </key>
         <!-- WORKSPACE CORNER RADIUS -->
         <key type="i" name="workspace-corner-radius">
-            <default>30</default>
+            <default>18</default>
             <summary>Radius for the corner rounding of the workspaces in the overview</summary>
         </key>
     </schema>
@@ -313,17 +453,17 @@
         </key>
         <!-- PIPELINE -->
         <key type="s" name="pipeline">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>String, the name of the pipeline to use. It must exist, else "pipeline_default" will be used</summary>
         </key>
         <!-- PIPELINE AUTO MODE -->
         <key type="b" name="pipeline-auto-mode">
-            <default>true</default>
+            <default>false</default>
             <summary>Whether to select the appfolder pipeline based on the system color scheme</summary>
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_macos_light"</default>
+            <default>"pipeline_macos_dark"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
@@ -348,7 +488,7 @@
         </key>
         <!-- STYLE DIALOGS -->
         <key type="i" name="style-dialogs">
-            <default>4</default>
+            <default>3</default>
             <summary>Enum to select the style of the appfolder dialogs (0 not styled, 1 transparent, 2 light, 3 dark, 4 automatic)</summary>
         </key>
         <!-- BLUR BEHIND FOLDERS -->
@@ -368,7 +508,7 @@
         </key>
         <!-- PIPELINE -->
         <key type="s" name="pipeline">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_panel_dark"</default>
             <summary>String, the name of the pipeline to use. It must exist, else "pipeline_default" will be used</summary>
         </key>
         <!-- PIPELINE AUTO MODE -->
@@ -378,12 +518,12 @@
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_macos_light"</default>
+            <default>"pipeline_macos_panel_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_macos_dark"</default>
+            <default>"pipeline_macos_panel_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- CUSTOMIZE -->
@@ -478,7 +618,7 @@
         </key>
         <!-- PIPELINE -->
         <key type="s" name="pipeline">
-            <default>"pipeline_default"</default>
+            <default>"pipeline_macos_dock_dark"</default>
             <summary>String, the name of the pipeline to use. It must exist, else "pipeline_default" will be used</summary>
         </key>
         <!-- PIPELINE AUTO MODE -->
@@ -488,12 +628,12 @@
         </key>
         <!-- PIPELINE (LIGHT MODE) -->
         <key type="s" name="pipeline-light">
-            <default>"pipeline_macos_light"</default>
+            <default>"pipeline_macos_dock_light"</default>
             <summary>Pipeline to use for the light system color scheme</summary>
         </key>
         <!-- PIPELINE (DARK MODE) -->
         <key type="s" name="pipeline-dark">
-            <default>"pipeline_macos_dark"</default>
+            <default>"pipeline_macos_dock_dark"</default>
             <summary>Pipeline to use for the dark system color scheme</summary>
         </key>
         <!-- CUSTOMIZE -->
@@ -823,7 +963,7 @@
         </key>
         <!-- CORNER RADIUS -->
         <key type="i" name="corner-radius">
-            <default>18</default>
+            <default>16</default>
             <summary>Radius for the corner rounding effect</summary>
         </key>
         <key type="i" name="rounded-corners">
@@ -833,7 +973,7 @@
         </key>
         <!-- MENU CORNER RADIUS -->
         <key type="i" name="menu-corner-radius">
-            <default>20</default>
+            <default>14</default>
             <summary>Radius for popup menu corner rounding</summary>
         </key>
         <!-- INPUT METHOD CANDIDATE CORNER RADIUS -->
@@ -843,37 +983,37 @@
         </key>
         <!-- QUICK SETTINGS CORNER RADIUS -->
         <key type="i" name="quick-settings-corner-radius">
-            <default>36</default>
+            <default>20</default>
             <summary>Radius for quick settings corner rounding</summary>
         </key>
         <!-- SCREENSHOT CORNER RADIUS -->
         <key type="i" name="screenshot-corner-radius">
-            <default>36</default>
+            <default>20</default>
             <summary>Radius for the screenshot panel corner rounding</summary>
         </key>
         <!-- QUICK SETTINGS SUBMENU CORNER RADIUS -->
         <key type="i" name="submenu-corner-radius">
-            <default>24</default>
+            <default>16</default>
             <summary>Radius for quick settings submenu corner rounding</summary>
         </key>
         <!-- CALENDAR CORNER RADIUS -->
         <key type="i" name="calendar-corner-radius">
-            <default>30</default>
+            <default>20</default>
             <summary>Radius for calendar and notification center corner rounding</summary>
         </key>
         <!-- NOTIFICATION CORNER RADIUS -->
         <key type="i" name="notification-corner-radius">
-            <default>18</default>
+            <default>16</default>
             <summary>Radius for notification corner rounding</summary>
         </key>
         <!-- SWITCHER CORNER RADIUS (keep the existing key for saved settings) -->
         <key type="i" name="osd-corner-radius">
-            <default>28</default>
+            <default>18</default>
             <summary>Radius for window and workspace switcher corner rounding</summary>
         </key>
         <!-- VOLUME AND BRIGHTNESS OSD CORNER RADIUS -->
         <key type="i" name="osd-window-corner-radius">
-            <default>48</default>
+            <default>24</default>
             <summary>Radius for volume and brightness OSD corner rounding</summary>
         </key>
         <!-- WINDOW RESIZE POPUP CORNER RADIUS -->
@@ -883,7 +1023,7 @@
         </key>
         <!-- DIALOG CORNER RADIUS -->
         <key type="i" name="dialog-corner-radius">
-            <default>18</default>
+            <default>16</default>
             <summary>Radius for dialog corner rounding</summary>
         </key>
         <!-- ON-SCREEN KEYBOARD CORNER RADIUS -->

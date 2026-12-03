@@ -5,7 +5,7 @@ import { ANIMATION_TIME } from 'resource:///org/gnome/shell/ui/overview.js';
 
 import { DynamicPipeline } from '../../render/dynamic_surface.js';
 import { StaticBlur } from '../../render/static_blur/static_blur.js';
-import { get_pipeline_id } from '../../conveniences/style.js';
+import { get_panel_pipeline_id } from './panel_style.js';
 
 /// Creates the blur behind a panel, inserted at the bottom of its panel box.
 export function create_panel_background(panel_box, monitor, settings, effects_manager) {
@@ -22,7 +22,7 @@ export function create_panel_background(panel_box, monitor, settings, effects_ma
         background = new StaticBlur({
             name: 'bms-panel-blurred-widget',
             monitorIndex: monitor.index,
-            pipelineId: get_pipeline_id(settings.panel),
+            pipelineId: get_panel_pipeline_id(settings),
             getRadius: () => settings.panel.CORNER_RADIUS,
             getCorners: () => settings.panel.ROUNDED_CORNERS,
         });
@@ -31,7 +31,7 @@ export function create_panel_background(panel_box, monitor, settings, effects_ma
         pipeline = new DynamicPipeline(
             effects_manager,
             global.blur_my_shell._pipelines_manager,
-            get_pipeline_id(settings.panel),
+            get_panel_pipeline_id(settings),
             {
                 corner_radius: settings.panel.CORNER_RADIUS,
                 get_corners: () => settings.panel.ROUNDED_CORNERS,

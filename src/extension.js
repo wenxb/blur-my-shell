@@ -22,6 +22,10 @@ import { ScreenshotBlur } from './components/screenshot.js';
 import { PopupBlur } from './components/popup/index.js';
 import { connect_component_settings } from './components/settings_connections.js';
 import { enable_system_style, disable_system_style } from './conveniences/style.js';
+import {
+    enable_wallpaper_luminance,
+    disable_wallpaper_luminance,
+} from './conveniences/wallpaper_luminance.js';
 import { track_painted_views } from './render/backdrop/painted_view.js';
 import { SharedBackgrounds } from './render/static_blur/shared_backgrounds.js';
 import { clear_snippets } from './render/shader/snippet_cache.js';
@@ -53,6 +57,7 @@ export default class BlurMyShell extends Extension {
         this._connection.connect(Main.uiGroup, 'destroy', () => this.disable());
         track_painted_views(this._connection);
         enable_system_style();
+        enable_wallpaper_luminance();
 
         // shared by every component so that effects are pooled instead of re-created
         this._effects_manager = new EffectsManager(this._connection);
@@ -148,6 +153,7 @@ export default class BlurMyShell extends Extension {
         this._connections.forEach(connections => connections.disconnect_all());
         this._connections = null;
         this._connection = null;
+        disable_wallpaper_luminance();
         disable_system_style();
 
         delete global.blur_my_shell;

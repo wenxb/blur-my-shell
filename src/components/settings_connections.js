@@ -103,7 +103,11 @@ export function connect_component_settings(extension) {
     ['UNBLUR_IN_OVERVIEW', 'MATCH_THEME_IN_OVERVIEW', 'STYLE_PANEL'].forEach(property =>
         connect(settings.panel, property, when_enabled(
             panel,
-            () => panel.connect_to_windows_and_overview()
+            () => {
+                if (property === 'STYLE_PANEL' && settings.panel.PIPELINE_AUTO_MODE)
+                    panel.update_pipeline();
+                panel.connect_to_windows_and_overview();
+            }
         ))
     );
     connect(settings.panel, 'FORCE_LIGHT_TEXT', when_enabled(

@@ -7,8 +7,8 @@ import { Connections } from '../../conveniences/connections.js';
 import { is_extension_active } from '../../conveniences/extensions.js';
 import {
     connect_system_style_changes,
-    get_pipeline_id,
 } from '../../conveniences/style.js';
+import { connect_wallpaper_changes } from '../../conveniences/wallpaper_luminance.js';
 import { PanelDiscovery } from './panel_discovery.js';
 import {
     create_panel_background,
@@ -19,6 +19,7 @@ import {
 import { get_proximity_windows, has_window_near_panel } from './window_proximity.js';
 import {
     TRANSPARENT_PANEL_STYLE,
+    get_panel_pipeline_id,
     overview_aware_style,
     panel_style,
     panel_corners_follow_proximity,
@@ -92,6 +93,12 @@ export const PanelBlur = class PanelBlur {
         });
 
         connect_system_style_changes(this.connections, () => {
+            if (this.settings.panel.PIPELINE_AUTO_MODE)
+                this.update_pipeline();
+            this.update_visibility();
+        });
+
+        connect_wallpaper_changes(this.connections, () => {
             if (this.settings.panel.PIPELINE_AUTO_MODE)
                 this.update_pipeline();
             this.update_visibility();
@@ -565,7 +572,7 @@ export const PanelBlur = class PanelBlur {
     }
 
     update_pipeline() {
-        const pipeline_id = get_pipeline_id(this.settings.panel);
+        const pipeline_id = get_panel_pipeline_id(this.settings);
         this.actors_list.forEach(actors => {
             if (actors.static_blur)
                 actors.widgets.background.setPipeline(pipeline_id);

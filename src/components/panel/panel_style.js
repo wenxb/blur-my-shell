@@ -1,4 +1,5 @@
-import { get_component_style, is_light_style } from '../../conveniences/style.js';
+import { get_component_style, get_pipeline_id, is_light_style } from '../../conveniences/style.js';
+import { is_wallpaper_top_bright } from '../../conveniences/wallpaper_luminance.js';
 import { getRoundedCorners } from '../../render/corner_policy.js';
 
 const PANEL_STYLES = [
@@ -15,8 +16,28 @@ const GRADIENT_PANEL_STYLES = [
 
 export const TRANSPARENT_PANEL_STYLE = PANEL_STYLES[0];
 
+/// True when the automatic top panel should render a light surface with dark text.
+/// In Light Mode over dark/colorful static wallpapers, match macOS by keeping a subtle
+/// translucent dimmed bar with white text; flip to light glass + dark text on bright wallpapers.
+function use_adaptive_dark_panel(settings) {
+    return is_light_style()
+        && settings.panel.STATIC_BLUR
+        && settings.panel.STYLE_PANEL >= PANEL_STYLES.length
+        && !is_wallpaper_top_bright();
+}
+
 export function panel_style(settings) {
+    if (use_adaptive_dark_panel(settings))
+        return PANEL_STYLES[2];
     return PANEL_STYLES[get_component_style(settings.panel.STYLE_PANEL, PANEL_STYLES)];
+}
+
+export function get_panel_pipeline_id(settings) {
+    if (!settings.panel.PIPELINE_AUTO_MODE)
+        return settings.panel.PIPELINE;
+    if (use_adaptive_dark_panel(settings))
+        return settings.panel.PIPELINE_DARK;
+    return get_pipeline_id(settings.panel);
 }
 
 /// The panel style, or a transparent panel while the blur is removed in the overview.

@@ -2,7 +2,7 @@ import { Settings } from './settings.js';
 import { KEYS, DEPRECATED_KEYS } from './keys.js';
 import { unpack_pipelines } from './pipeline_settings.js';
 
-export const CURRENT_SETTINGS_VERSION = 11;
+export const CURRENT_SETTINGS_VERSION = 12;
 
 const LEGACY_DYNAMIC_COMPONENTS = [
     { name: 'appfolder', supports_static: false },
@@ -333,6 +333,36 @@ export function update_from_old_settings(gsettings) {
             'pipeline_macos_light',
             'pipeline_macos_dark',
         ]) || pipelines_changed;
+    }
+
+    if (old_version < 12) {
+        pipelines_changed = pipeline_preset_add(pipelines, gsettings, [
+            'pipeline_macos_overview',
+            'pipeline_macos_panel_dark',
+            'pipeline_macos_panel_light',
+            'pipeline_macos_dock_light',
+            'pipeline_macos_dock_dark',
+        ]) || pipelines_changed;
+        if (!has_user_value(preferences.overview.settings, ['pipeline-auto-mode'])
+            && preferences.overview.PIPELINE === 'pipeline_default') {
+            pipeline_assignments.set(preferences.overview, 'pipeline_macos_overview');
+        }
+        if (preferences.panel.PIPELINE_LIGHT === 'pipeline_macos_light')
+            preferences.panel.PIPELINE_LIGHT = 'pipeline_macos_panel_light';
+        if (preferences.panel.PIPELINE_DARK === 'pipeline_macos_dark')
+            preferences.panel.PIPELINE_DARK = 'pipeline_macos_panel_dark';
+        if (preferences.panel.PIPELINE === 'pipeline_macos_light'
+            || preferences.panel.PIPELINE === 'pipeline_default') {
+            pipeline_assignments.set(preferences.panel, 'pipeline_macos_panel_dark');
+        }
+        if (preferences.dash_to_dock.PIPELINE_LIGHT === 'pipeline_macos_light')
+            preferences.dash_to_dock.PIPELINE_LIGHT = 'pipeline_macos_dock_light';
+        if (preferences.dash_to_dock.PIPELINE_DARK === 'pipeline_macos_dark')
+            preferences.dash_to_dock.PIPELINE_DARK = 'pipeline_macos_dock_dark';
+        if (preferences.dash_to_dock.PIPELINE === 'pipeline_default')
+            pipeline_assignments.set(preferences.dash_to_dock, 'pipeline_macos_dock_dark');
+        if (preferences.popup.SCREENSHOT_CORNER_RADIUS === 36)
+            preferences.popup.settings.reset('screenshot-corner-radius');
     }
 
     pipeline_assignments.forEach((pipeline_id, component) => {
