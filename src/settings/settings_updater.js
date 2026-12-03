@@ -2,7 +2,7 @@ import { Settings } from './settings.js';
 import { KEYS, DEPRECATED_KEYS } from './keys.js';
 import { unpack_pipelines } from './pipeline_settings.js';
 
-export const CURRENT_SETTINGS_VERSION = 12;
+export const CURRENT_SETTINGS_VERSION = 13;
 
 const LEGACY_DYNAMIC_COMPONENTS = [
     { name: 'appfolder', supports_static: false },
@@ -363,6 +363,30 @@ export function update_from_old_settings(gsettings) {
             pipeline_assignments.set(preferences.dash_to_dock, 'pipeline_macos_dock_dark');
         if (preferences.popup.SCREENSHOT_CORNER_RADIUS === 36)
             preferences.popup.settings.reset('screenshot-corner-radius');
+    }
+
+    if (old_version < 13) {
+        const defaults = unpack_pipelines(gsettings.get_default_value('pipelines'));
+        for (const id of [
+            'pipeline_macos_light',
+            'pipeline_macos_dark',
+            'pipeline_macos_overview',
+            'pipeline_macos_panel_dark',
+            'pipeline_macos_panel_light',
+            'pipeline_macos_dock_light',
+            'pipeline_macos_dock_dark',
+        ]) {
+            if (!defaults[id])
+                continue;
+            const existing = pipelines[id];
+            const is_stock = !existing || existing.effects?.some(
+                effect => effect.id?.startsWith('effect_macos_')
+            );
+            if (is_stock) {
+                pipelines[id] = defaults[id];
+                pipelines_changed = true;
+            }
+        }
     }
 
     pipeline_assignments.forEach((pipeline_id, component) => {

@@ -143,7 +143,7 @@ StBoxLayout > StWidget > #dash.transparent-dash > .dash-background,
     background-color: transparent !important;
 }
 
-/* Keep dock icon boxes transparent across focus/hover/active states (macOS-style floating icons) */
+/* Hover / focus / focused icon box */
 .transparent-dash .overview-tile.focused .overview-icon,
 .transparent-dash .app-well-app.focused .overview-icon,
 #dash.transparent-dash .overview-tile.focused .overview-icon,
@@ -175,7 +175,11 @@ StBoxLayout > StWidget > #dash.transparent-dash > .dash-background,
 .multimonitor-dock.transparent-dash .app-well-app:hover .overview-icon,
 .multimonitor-dock.transparent-dash .app-well-app:focus .overview-icon,
 .multimonitor-dock.transparent-dash .show-apps:hover .overview-icon,
-.multimonitor-dock.transparent-dash .show-apps:focus .overview-icon,
+.multimonitor-dock.transparent-dash .show-apps:focus .overview-icon {
+    background-color: rgba(230, 230, 230, 0.09) !important;
+}
+
+/* Active / drop / checked icon box */
 .transparent-dash .overview-tile:active .overview-icon,
 .transparent-dash .overview-tile:focus:hover .overview-icon,
 .transparent-dash .overview-tile:drop .overview-icon,
@@ -199,15 +203,15 @@ StBoxLayout > StWidget > #dash.transparent-dash > .dash-background,
 .multimonitor-dock.transparent-dash .overview-tile:focus:hover .overview-icon,
 .multimonitor-dock.transparent-dash .overview-tile:drop .overview-icon,
 .multimonitor-dock.transparent-dash .app-well-app:active .overview-icon,
-.multimonitor-dock.transparent-dash .show-apps:checked .overview-icon,
+.multimonitor-dock.transparent-dash .show-apps:checked .overview-icon {
+    background-color: rgba(230, 230, 230, 0.14) !important;
+}
+
 .transparent-dash .show-apps:checked .overview-icon:hover,
 #dash.transparent-dash .show-apps:checked .overview-icon:hover,
 .transparent-dash .multimonitor-dock .show-apps:checked .overview-icon:hover,
 .multimonitor-dock.transparent-dash .show-apps:checked .overview-icon:hover {
-    background-color: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
-    border-color: transparent !important;
+    background-color: rgba(230, 230, 230, 0.18) !important;
 }
 
 
@@ -221,14 +225,14 @@ StBoxLayout > StWidget > #dash.transparent-dash > .dash-background,
 StBoxLayout > StWidget > #dash.light-dash > .dash-background,
 .light-dash .multimonitor-dock .dash-background,
 .multimonitor-dock.light-dash .dash-background {
-    background: rgba(255, 255, 255, 0.08) !important;
-    background-color: rgba(255, 255, 255, 0.08) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    background-color: rgba(255, 255, 255, 0.06) !important;
     border: 1px solid rgba(255, 255, 255, 0.24) !important;
     box-shadow: none !important;
 }
 
 .light-dash.plank-like-dock-bg {
-    background: rgba(255, 255, 255, 0.08) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
     border: 1px solid rgba(255, 255, 255, 0.24) !important;
     box-shadow: none !important;
 }
@@ -364,7 +368,7 @@ StBoxLayout > StWidget > #dash.light-dash > .dash-background,
     background-color: transparent !important;
 }
 
-/* Keep dock icon boxes transparent across focus/hover/active states (macOS-style floating icons) */
+/* Hover / focus / focused icon box */
 .light-dash .overview-tile.focused .overview-icon,
 .light-dash .app-well-app.focused .overview-icon,
 #dash.light-dash .overview-tile.focused .overview-icon,
@@ -396,7 +400,11 @@ StBoxLayout > StWidget > #dash.light-dash > .dash-background,
 .multimonitor-dock.light-dash .dash-item-container .app-well-app:hover .overview-icon,
 .multimonitor-dock.light-dash .dash-item-container .app-well-app:focus .overview-icon,
 .multimonitor-dock.light-dash .dash-item-container .show-apps:hover .overview-icon,
-.multimonitor-dock.light-dash .dash-item-container .show-apps:focus .overview-icon,
+.multimonitor-dock.light-dash .dash-item-container .show-apps:focus .overview-icon {
+    background-color: rgba(0, 0, 0, 0.11) !important;
+}
+
+/* Active / drop / checked icon box */
 .light-dash .dash-item-container .overview-tile:active .overview-icon,
 .light-dash .dash-item-container .overview-tile:focus:hover .overview-icon,
 .light-dash .dash-item-container .overview-tile:drop .overview-icon,
@@ -420,15 +428,15 @@ StBoxLayout > StWidget > #dash.light-dash > .dash-background,
 .multimonitor-dock.light-dash .dash-item-container .overview-tile:focus:hover .overview-icon,
 .multimonitor-dock.light-dash .dash-item-container .overview-tile:drop .overview-icon,
 .multimonitor-dock.light-dash .dash-item-container .app-well-app:active .overview-icon,
-.multimonitor-dock.light-dash .dash-item-container .show-apps:checked .overview-icon,
+.multimonitor-dock.light-dash .dash-item-container .show-apps:checked .overview-icon {
+    background-color: rgba(0, 0, 0, 0.17) !important;
+}
+
 .light-dash .dash-item-container .show-apps:checked .overview-icon:hover,
 #dash.light-dash .dash-item-container .show-apps:checked .overview-icon:hover,
 .light-dash .multimonitor-dock .dash-item-container .show-apps:checked .overview-icon:hover,
 .multimonitor-dock.light-dash .dash-item-container .show-apps:checked .overview-icon:hover {
-    background-color: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
-    border-color: transparent !important;
+    background-color: rgba(0, 0, 0, 0.22) !important;
 }
 
 
@@ -442,14 +450,14 @@ StBoxLayout > StWidget > #dash.light-dash > .dash-background,
 StBoxLayout > StWidget > #dash.dark-dash > .dash-background,
 .dark-dash .multimonitor-dock .dash-background,
 .multimonitor-dock.dark-dash .dash-background {
-    background: rgba(44, 44, 44, 0.10) !important;
-    background-color: rgba(44, 44, 44, 0.10) !important;
+    background: rgba(44, 44, 44, 0.08) !important;
+    background-color: rgba(44, 44, 44, 0.08) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow: none !important;
 }
 
 .dark-dash.plank-like-dock-bg {
-    background: rgba(44, 44, 44, 0.10) !important;
+    background: rgba(44, 44, 44, 0.08) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow: none !important;
 }
@@ -585,7 +593,7 @@ StBoxLayout > StWidget > #dash.dark-dash > .dash-background,
     background-color: transparent !important;
 }
 
-/* Keep dock icon boxes transparent across focus/hover/active states (macOS-style floating icons) */
+/* Hover / focus / focused icon box */
 .dark-dash .overview-tile.focused .overview-icon,
 .dark-dash .app-well-app.focused .overview-icon,
 #dash.dark-dash .overview-tile.focused .overview-icon,
@@ -617,7 +625,11 @@ StBoxLayout > StWidget > #dash.dark-dash > .dash-background,
 .multimonitor-dock.dark-dash .dash-item-container .app-well-app:hover .overview-icon,
 .multimonitor-dock.dark-dash .dash-item-container .app-well-app:focus .overview-icon,
 .multimonitor-dock.dark-dash .dash-item-container .show-apps:hover .overview-icon,
-.multimonitor-dock.dark-dash .dash-item-container .show-apps:focus .overview-icon,
+.multimonitor-dock.dark-dash .dash-item-container .show-apps:focus .overview-icon {
+    background-color: rgba(255, 255, 255, 0.13) !important;
+}
+
+/* Active / drop / checked icon box */
 .dark-dash .dash-item-container .overview-tile:active .overview-icon,
 .dark-dash .dash-item-container .overview-tile:focus:hover .overview-icon,
 .dark-dash .dash-item-container .overview-tile:drop .overview-icon,
@@ -641,13 +653,267 @@ StBoxLayout > StWidget > #dash.dark-dash > .dash-background,
 .multimonitor-dock.dark-dash .dash-item-container .overview-tile:focus:hover .overview-icon,
 .multimonitor-dock.dark-dash .dash-item-container .overview-tile:drop .overview-icon,
 .multimonitor-dock.dark-dash .dash-item-container .app-well-app:active .overview-icon,
-.multimonitor-dock.dark-dash .dash-item-container .show-apps:checked .overview-icon,
+.multimonitor-dock.dark-dash .dash-item-container .show-apps:checked .overview-icon {
+    background-color: rgba(255, 255, 255, 0.19) !important;
+}
+
 .dark-dash .dash-item-container .show-apps:checked .overview-icon:hover,
 #dash.dark-dash .dash-item-container .show-apps:checked .overview-icon:hover,
 .dark-dash .multimonitor-dock .dash-item-container .show-apps:checked .overview-icon:hover,
 .multimonitor-dock.dark-dash .dash-item-container .show-apps:checked .overview-icon:hover {
-    background-color: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
-    border-color: transparent !important;
+    background-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+
+/*
+* Balanced outer breathing room around Dock icon highlight boxes (`.shrink` mode).
+* Ubuntu Dock's default `.shrink` leaves only 2-3px between `.overview-icon` and
+* the Dock's 4 edges; increase all 4 sides symmetrically to 6px with concentric radii.
+*/
+#dashtodockContainer.shrink #dash.light-dash .dash-item-container .overview-icon,
+#dashtodockContainer.shrink #dash.dark-dash .dash-item-container .overview-icon,
+#dashtodockContainer.shrink #dash.transparent-dash .dash-item-container .overview-icon {
+    border-radius: 14px;
+}
+
+#dashtodockContainer.bottom.shrink #dash.light-dash .dash-background,
+#dashtodockContainer.bottom.shrink #dash.dark-dash .dash-background,
+#dashtodockContainer.bottom.shrink #dash.transparent-dash .dash-background,
+#dashtodockContainer.top.shrink #dash.light-dash .dash-background,
+#dashtodockContainer.top.shrink #dash.dark-dash .dash-background,
+#dashtodockContainer.top.shrink #dash.transparent-dash .dash-background,
+#dashtodockContainer.left.shrink #dash.light-dash .dash-background,
+#dashtodockContainer.left.shrink #dash.dark-dash .dash-background,
+#dashtodockContainer.left.shrink #dash.transparent-dash .dash-background,
+#dashtodockContainer.right.shrink #dash.light-dash .dash-background,
+#dashtodockContainer.right.shrink #dash.dark-dash .dash-background,
+#dashtodockContainer.right.shrink #dash.transparent-dash .dash-background {
+    border-radius: 20px;
+}
+
+#dashtodockContainer.bottom.extended.shrink #dash.light-dash .dash-background,
+#dashtodockContainer.bottom.extended.shrink #dash.dark-dash .dash-background,
+#dashtodockContainer.bottom.extended.shrink #dash.transparent-dash .dash-background,
+#dashtodockContainer.top.extended.shrink #dash.light-dash .dash-background,
+#dashtodockContainer.top.extended.shrink #dash.dark-dash .dash-background,
+#dashtodockContainer.top.extended.shrink #dash.transparent-dash .dash-background,
+#dashtodockContainer.left.extended.shrink #dash.light-dash .dash-background,
+#dashtodockContainer.left.extended.shrink #dash.dark-dash .dash-background,
+#dashtodockContainer.left.extended.shrink #dash.transparent-dash .dash-background,
+#dashtodockContainer.right.extended.shrink #dash.light-dash .dash-background,
+#dashtodockContainer.right.extended.shrink #dash.dark-dash .dash-background,
+#dashtodockContainer.right.extended.shrink #dash.transparent-dash .dash-background {
+    border-radius: 0;
+}
+
+/* Bottom dock */
+#dashtodockContainer.bottom.shrink #dash.light-dash #dashtodockDashContainer,
+#dashtodockContainer.bottom.shrink #dash.dark-dash #dashtodockDashContainer,
+#dashtodockContainer.bottom.shrink #dash.transparent-dash #dashtodockDashContainer {
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+#dashtodockContainer.bottom.shrink #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.shrink #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.shrink #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.bottom.shrink #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.shrink #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.shrink #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.bottom.shrink #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.shrink #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.shrink #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-top: 6px;
+    padding-bottom: 10px;
+}
+
+#dashtodockContainer.bottom.shrink.fixed #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.shrink.fixed #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.shrink.fixed #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.bottom.shrink.fixed #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.shrink.fixed #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.shrink.fixed #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.bottom.shrink.fixed #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.shrink.fixed #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.shrink.fixed #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-top: 7px;
+}
+
+#dashtodockContainer.bottom.extended.shrink #dash.light-dash #dashtodockDashContainer,
+#dashtodockContainer.bottom.extended.shrink #dash.dark-dash #dashtodockDashContainer,
+#dashtodockContainer.bottom.extended.shrink #dash.transparent-dash #dashtodockDashContainer {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#dashtodockContainer.bottom.extended.shrink #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.extended.shrink #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.extended.shrink #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.bottom.extended.shrink #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.extended.shrink #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.extended.shrink #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.bottom.extended.shrink #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.bottom.extended.shrink #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.bottom.extended.shrink #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+/* Top dock */
+#dashtodockContainer.top.shrink #dash.light-dash #dashtodockDashContainer,
+#dashtodockContainer.top.shrink #dash.dark-dash #dashtodockDashContainer,
+#dashtodockContainer.top.shrink #dash.transparent-dash #dashtodockDashContainer {
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+#dashtodockContainer.top.shrink #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.shrink #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.shrink #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.top.shrink #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.shrink #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.shrink #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.top.shrink #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.shrink #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.shrink #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-top: 10px;
+    padding-bottom: 6px;
+}
+
+#dashtodockContainer.top.shrink.fixed #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.shrink.fixed #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.shrink.fixed #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.top.shrink.fixed #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.shrink.fixed #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.shrink.fixed #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.top.shrink.fixed #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.shrink.fixed #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.shrink.fixed #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-bottom: 7px;
+}
+
+#dashtodockContainer.top.extended.shrink #dash.light-dash #dashtodockDashContainer,
+#dashtodockContainer.top.extended.shrink #dash.dark-dash #dashtodockDashContainer,
+#dashtodockContainer.top.extended.shrink #dash.transparent-dash #dashtodockDashContainer {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#dashtodockContainer.top.extended.shrink #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.extended.shrink #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.extended.shrink #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.top.extended.shrink #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.extended.shrink #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.extended.shrink #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.top.extended.shrink #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.top.extended.shrink #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.top.extended.shrink #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+/* Left dock */
+#dashtodockContainer.left.shrink #dash.light-dash #dashtodockDashContainer,
+#dashtodockContainer.left.shrink #dash.dark-dash #dashtodockDashContainer,
+#dashtodockContainer.left.shrink #dash.transparent-dash #dashtodockDashContainer {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+#dashtodockContainer.left.shrink #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.shrink #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.shrink #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.left.shrink #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.shrink #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.shrink #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.left.shrink #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.shrink #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.shrink #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-left: 10px;
+    padding-right: 6px;
+}
+
+#dashtodockContainer.left.shrink.fixed #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.shrink.fixed #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.shrink.fixed #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.left.shrink.fixed #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.shrink.fixed #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.shrink.fixed #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.left.shrink.fixed #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.shrink.fixed #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.shrink.fixed #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-right: 7px;
+}
+
+#dashtodockContainer.left.extended.shrink #dash.light-dash #dashtodockDashContainer,
+#dashtodockContainer.left.extended.shrink #dash.dark-dash #dashtodockDashContainer,
+#dashtodockContainer.left.extended.shrink #dash.transparent-dash #dashtodockDashContainer {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+#dashtodockContainer.left.extended.shrink #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.extended.shrink #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.extended.shrink #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.left.extended.shrink #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.extended.shrink #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.extended.shrink #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.left.extended.shrink #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.left.extended.shrink #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.left.extended.shrink #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+/* Right dock */
+#dashtodockContainer.right.shrink #dash.light-dash #dashtodockDashContainer,
+#dashtodockContainer.right.shrink #dash.dark-dash #dashtodockDashContainer,
+#dashtodockContainer.right.shrink #dash.transparent-dash #dashtodockDashContainer {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+#dashtodockContainer.right.shrink #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.shrink #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.shrink #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.right.shrink #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.shrink #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.shrink #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.right.shrink #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.shrink #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.shrink #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-left: 6px;
+    padding-right: 10px;
+}
+
+#dashtodockContainer.right.shrink.fixed #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.shrink.fixed #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.shrink.fixed #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.right.shrink.fixed #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.shrink.fixed #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.shrink.fixed #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.right.shrink.fixed #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.shrink.fixed #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.shrink.fixed #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-left: 7px;
+}
+
+#dashtodockContainer.right.extended.shrink #dash.light-dash #dashtodockDashContainer,
+#dashtodockContainer.right.extended.shrink #dash.dark-dash #dashtodockDashContainer,
+#dashtodockContainer.right.extended.shrink #dash.transparent-dash #dashtodockDashContainer {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+#dashtodockContainer.right.extended.shrink #dash.light-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.extended.shrink #dash.light-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.extended.shrink #dash.light-dash .dash-item-container .overview-tile,
+#dashtodockContainer.right.extended.shrink #dash.dark-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.extended.shrink #dash.dark-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.extended.shrink #dash.dark-dash .dash-item-container .overview-tile,
+#dashtodockContainer.right.extended.shrink #dash.transparent-dash .dash-item-container .app-well-app,
+#dashtodockContainer.right.extended.shrink #dash.transparent-dash .dash-item-container .show-apps,
+#dashtodockContainer.right.extended.shrink #dash.transparent-dash .dash-item-container .overview-tile {
+    padding-left: 6px;
+    padding-right: 6px;
 }

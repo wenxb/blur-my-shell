@@ -197,8 +197,8 @@
 
 .app-folder-dialog.appfolder-dialogs-dark {
     color: rgba(255, 255, 255, 0.92);
-    background-color: rgba(44, 44, 44, 0.22) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(28, 28, 28, 0.26) !important;
+    border: 1px solid rgba(255, 255, 255, 0.17);
     box-shadow: none;
 }
 

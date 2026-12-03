@@ -19,7 +19,7 @@ import {
 } from '../shader/texture_region.js';
 
 const PIXEL_EPSILON = 1 / 1024;
-const MAX_BLEED_LOGICAL = 56;
+const MAX_BLEED_LOGICAL = 76;
 // a clone that stopped being painted, like a workspace thumbnail once the overview closes
 const CLONE_TARGET_LIFETIME_US = 1000000;
 const CAPTURE_TEXTURE_REGION = 'bms_capture_region';

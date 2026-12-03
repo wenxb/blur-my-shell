@@ -91,9 +91,9 @@
 .bms-popup-surface-light .screenshot-ui-panel,
 .bms-popup-background-light .bms-popup-blur-target,
 .bms-popup-surface-light .bms-popup-blur-target {
-    background: rgba(255, 255, 255, 0.18) !important;
+    background: rgba(255, 255, 255, 0.24) !important;
     border-width: 1px;
-    border-color: rgba(0, 0, 0, 0.09);
+    border-color: rgba(0, 0, 0, 0.13);
     box-shadow: none !important;
 }
 
@@ -102,7 +102,7 @@
 .bms-popup-background-light .clipboard-dialog,
 .bms-popup-surface-light .modal-dialog,
 .bms-popup-surface-light .run-dialog {
-    border: 1px solid rgba(0, 0, 0, 0.09);
+    border: 1px solid rgba(0, 0, 0, 0.13);
 }
 
 .bms-popup-background-light .message-list .message,
@@ -169,16 +169,16 @@
 .bms-popup-surface-dark .clipboard-dialog,
 .bms-popup-background-dark .bms-popup-blur-target,
 .bms-popup-surface-dark .bms-popup-blur-target {
-    background: rgba(44, 44, 44, 0.18) !important;
+    background: rgba(28, 28, 28, 0.24) !important;
     border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.17);
     box-shadow: none !important;
 }
 
 .bms-popup-background-dark .quick-toggle-menu,
 .bms-popup-surface-dark .quick-toggle-menu {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.14);
     box-shadow: none !important;
 }
 
@@ -188,7 +188,7 @@
 .bms-popup-surface-dark .modal-dialog,
 .bms-popup-surface-dark .run-dialog,
 .bms-popup-surface-dark .clipboard-dialog {
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.17);
 }
 
 .bms-popup-background-dark .unlock-dialog .message,

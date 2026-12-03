@@ -79,7 +79,7 @@
                                 'type': <'dual_kawase_blur'>,
                                 'id': <'effect_macos_light_blur'>,
                                 'params': <{
-                                    'unscaled_radius': <68>,
+                                    'unscaled_radius': <104>,
                                     'brightness': <1.0>
                                 }>
                             }>,
@@ -87,15 +87,15 @@
                                 'type': <'vibrancy'>,
                                 'id': <'effect_macos_light_vibrancy'>,
                                 'params': <{
-                                    'saturation': <1.38>,
+                                    'saturation': <1.18>,
                                     'brightness': <0.0>,
-                                    'contrast': <0.95>,
-                                    'luminance_min': <0.12>,
+                                    'contrast': <0.94>,
+                                    'luminance_min': <0.16>,
                                     'luminance_max': <0.97>,
-                                    'tint_color': <(0.965, 0.965, 0.965, 0.72)>,
-                                    'blend_color': <(0.95, 0.95, 0.95, 0.12)>,
+                                    'tint_color': <(0.975, 0.975, 0.975, 0.82)>,
+                                    'blend_color': <(0.96, 0.96, 0.96, 0.12)>,
                                     'blend_mode': <2>,
-                                    'grain': <0.012>
+                                    'grain': <0.014>
                                 }>
                             }>
                         ]>
@@ -107,7 +107,7 @@
                                 'type': <'dual_kawase_blur'>,
                                 'id': <'effect_macos_dark_blur'>,
                                 'params': <{
-                                    'unscaled_radius': <68>,
+                                    'unscaled_radius': <104>,
                                     'brightness': <1.0>
                                 }>
                             }>,
@@ -115,15 +115,15 @@
                                 'type': <'vibrancy'>,
                                 'id': <'effect_macos_dark_vibrancy'>,
                                 'params': <{
-                                    'saturation': <1.32>,
+                                    'saturation': <1.18>,
                                     'brightness': <0.0>,
-                                    'contrast': <0.95>,
-                                    'luminance_min': <0.08>,
-                                    'luminance_max': <0.56>,
-                                    'tint_color': <(0.22, 0.22, 0.22, 0.68)>,
-                                    'blend_color': <(0.25, 0.25, 0.25, 0.22)>,
+                                    'contrast': <0.94>,
+                                    'luminance_min': <0.05>,
+                                    'luminance_max': <0.42>,
+                                    'tint_color': <(0.145, 0.145, 0.145, 0.78)>,
+                                    'blend_color': <(0.16, 0.16, 0.16, 0.14)>,
                                     'blend_mode': <1>,
-                                    'grain': <0.012>
+                                    'grain': <0.014>
                                 }>
                             }>
                         ]>
@@ -135,7 +135,7 @@
                                 'type': <'dual_kawase_blur'>,
                                 'id': <'effect_macos_overview_blur'>,
                                 'params': <{
-                                    'unscaled_radius': <56>,
+                                    'unscaled_radius': <130>,
                                     'brightness': <1.0>
                                 }>
                             }>,
@@ -143,15 +143,15 @@
                                 'type': <'vibrancy'>,
                                 'id': <'effect_macos_overview_vibrancy'>,
                                 'params': <{
-                                    'saturation': <1.22>,
+                                    'saturation': <1.25>,
                                     'brightness': <-0.02>,
-                                    'contrast': <0.96>,
-                                    'luminance_min': <0.05>,
-                                    'luminance_max': <0.55>,
-                                    'tint_color': <(0.10, 0.10, 0.10, 0.36)>,
+                                    'contrast': <0.94>,
+                                    'luminance_min': <0.04>,
+                                    'luminance_max': <0.44>,
+                                    'tint_color': <(0.065, 0.065, 0.065, 0.56)>,
                                     'blend_color': <(0.0, 0.0, 0.0, 0.0)>,
                                     'blend_mode': <0>,
-                                    'grain': <0.01>
+                                    'grain': <0.014>
                                 }>
                             }>
                         ]>
@@ -171,12 +171,12 @@
                                 'type': <'vibrancy'>,
                                 'id': <'effect_macos_panel_dark_vibrancy'>,
                                 'params': <{
-                                    'saturation': <1.25>,
-                                    'brightness': <-0.02>,
+                                    'saturation': <1.8>,
+                                    'brightness': <0.04>,
                                     'contrast': <0.96>,
-                                    'luminance_min': <0.04>,
-                                    'luminance_max': <0.60>,
-                                    'tint_color': <(0.08, 0.08, 0.08, 0.24)>,
+                                    'luminance_min': <0.08>,
+                                    'luminance_max': <0.62>,
+                                    'tint_color': <(0.36, 0.36, 0.36, 0.18)>,
                                     'blend_color': <(0.0, 0.0, 0.0, 0.0)>,
                                     'blend_mode': <0>,
                                     'grain': <0.008>
@@ -199,14 +199,14 @@
                                 'type': <'vibrancy'>,
                                 'id': <'effect_macos_panel_light_vibrancy'>,
                                 'params': <{
-                                    'saturation': <1.2>,
-                                    'brightness': <0.0>,
+                                    'saturation': <1.7>,
+                                    'brightness': <0.02>,
                                     'contrast': <0.96>,
-                                    'luminance_min': <0.16>,
-                                    'luminance_max': <0.96>,
-                                    'tint_color': <(0.97, 0.97, 0.97, 0.34)>,
-                                    'blend_color': <(0.95, 0.95, 0.95, 0.08)>,
-                                    'blend_mode': <2>,
+                                    'luminance_min': <0.14>,
+                                    'luminance_max': <0.97>,
+                                    'tint_color': <(0.98, 0.98, 0.98, 0.28)>,
+                                    'blend_color': <(0.0, 0.0, 0.0, 0.0)>,
+                                    'blend_mode': <0>,
                                     'grain': <0.008>
                                 }>
                             }>
@@ -227,14 +227,14 @@
                                 'type': <'vibrancy'>,
                                 'id': <'effect_macos_dock_light_vibrancy'>,
                                 'params': <{
-                                    'saturation': <1.32>,
+                                    'saturation': <1.8>,
                                     'brightness': <0.02>,
                                     'contrast': <0.96>,
-                                    'luminance_min': <0.06>,
-                                    'luminance_max': <0.97>,
-                                    'tint_color': <(0.98, 0.98, 0.98, 0.34)>,
-                                    'blend_color': <(0.96, 0.96, 0.96, 0.08)>,
-                                    'blend_mode': <2>,
+                                    'luminance_min': <0.04>,
+                                    'luminance_max': <0.98>,
+                                    'tint_color': <(0.98, 0.98, 0.98, 0.26)>,
+                                    'blend_color': <(0.0, 0.0, 0.0, 0.0)>,
+                                    'blend_mode': <0>,
                                     'grain': <0.01>
                                 }>
                             }>
@@ -255,13 +255,13 @@
                                 'type': <'vibrancy'>,
                                 'id': <'effect_macos_dock_dark_vibrancy'>,
                                 'params': <{
-                                    'saturation': <1.28>,
+                                    'saturation': <1.65>,
                                     'brightness': <0.0>,
                                     'contrast': <0.96>,
-                                    'luminance_min': <0.08>,
+                                    'luminance_min': <0.06>,
                                     'luminance_max': <0.56>,
-                                    'tint_color': <(0.20, 0.20, 0.20, 0.46)>,
-                                    'blend_color': <(0.24, 0.24, 0.24, 0.16)>,
+                                    'tint_color': <(0.20, 0.20, 0.20, 0.36)>,
+                                    'blend_color': <(0.24, 0.24, 0.24, 0.14)>,
                                     'blend_mode': <1>,
                                     'grain': <0.01>
                                 }>
