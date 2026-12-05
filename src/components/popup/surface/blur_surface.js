@@ -2,10 +2,11 @@ import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import { get_pipeline_id } from '../../../conveniences/style.js';
+import { get_component_style, get_pipeline_id, is_light_style } from '../../../conveniences/style.js';
+import { SHADOW_PRESETS } from '../../../render/drop_shadow.js';
 import { DynamicPipeline } from '../../../render/dynamic_surface.js';
 import { has_any_style_class, has_style_class } from '../actors.js';
-import { OPT_IN_STYLE_CLASS } from '../targets.js';
+import { OPT_IN_STYLE_CLASS, POPUP_BACKGROUND_STYLES } from '../targets.js';
 import { PopupBlurSurfaceFade } from './fade.js';
 import { PopupBlurSurfacePlacement } from './placement.js';
 import { PopupBlurSurfaceSignals } from './signals.js';
@@ -30,6 +31,9 @@ const HEAVY_SURFACE_STYLE_CLASSES = [
 ];
 const QUICK_SETTINGS_STYLE_CLASSES = [
     'quick-toggle-menu', 'quick-settings', 'datemenu-popover',
+];
+const NO_SHADOW_STYLE_CLASSES = [
+    'quick-toggle-menu', 'popup-sub-menu', 'bms-keyboard-surface',
 ];
 // Tells extensions that draw their own glass that this actor already has blur behind it.
 const BLURRED_STYLE_CLASS = 'bms-popup-blurred';
@@ -117,6 +121,8 @@ export const PopupBlurSurface = class PopupBlurSurface {
             {
                 corner_radius: this.get_corner_radius(),
                 get_corners: () => this.get_rounded_corners(),
+                shadow: this.has_shadow_support(),
+                shadow_config: this.get_shadow_config(),
             }
         );
         this.blur_actor = this.pipeline.create_actor('bms-popup-blurred-widget');
@@ -132,7 +138,8 @@ export const PopupBlurSurface = class PopupBlurSurface {
             this.root_actor,
             this.parent,
             () => this.get_corner_radius(),
-            () => this.get_rounded_corners()
+            () => this.get_rounded_corners(),
+            this.get_shadow_config()
         );
         if (!static_actor.create())
             return false;
@@ -140,6 +147,22 @@ export const PopupBlurSurface = class PopupBlurSurface {
         this.static_actor = static_actor;
         this.sync_static_actor();
         return true;
+    }
+
+    has_shadow_support() {
+        return !this.matches_any_style_class(NO_SHADOW_STYLE_CLASSES);
+    }
+
+    get_shadow_config() {
+        if (!this.settings.popup.OVERRIDE_BACKGROUND || !this.has_shadow_support())
+            return null;
+
+        const style = get_component_style(this.settings.popup.STYLE_POPUP, POPUP_BACKGROUND_STYLES);
+        if (style === 1)
+            return SHADOW_PRESETS.light;
+        if (style === 2)
+            return SHADOW_PRESETS.dark;
+        return is_light_style() ? SHADOW_PRESETS.light : SHADOW_PRESETS.dark;
     }
 
     sync_static_actor() {
@@ -287,8 +310,7 @@ export const PopupBlurSurface = class PopupBlurSurface {
     has_surface_opacity(opacity) {
         if (this.static_blur)
             return this.static_actor.has_opacity(opacity);
-        return this.actor.opacity === this.get_actor_opacity(opacity)
-            && this.pipeline.opacityFactor === this.get_pipeline_opacity(opacity) / 255;
+        return this.actor.opacity === opacity;
     }
 
     update_surface_opacity(opacity) {
@@ -296,18 +318,7 @@ export const PopupBlurSurface = class PopupBlurSurface {
             this.static_actor.set_opacity(opacity);
             return;
         }
-        this.actor.opacity = this.get_actor_opacity(opacity);
-        this.pipeline.set_opacity_factor(this.get_pipeline_opacity(opacity) / 255);
-    }
-
-    get_actor_opacity(opacity) {
-        return opacity > 0 && this.pipeline.fades_with_opacity_factor ? 255 : opacity;
-    }
-
-    get_pipeline_opacity(opacity) {
-        if (!has_style_class(this.target, 'screenshot-ui-panel'))
-            return opacity;
-        return Math.round(opacity * this.parent.opacity / 255);
+        this.actor.opacity = opacity;
     }
 
     queue_update() {
@@ -350,10 +361,14 @@ export const PopupBlurSurface = class PopupBlurSurface {
 
     update_settings() {
         this.style.update_target_style();
-        if (this.static_blur)
+        const shadow_config = this.get_shadow_config();
+        if (this.static_blur) {
+            this.static_actor.set_shadow_config(shadow_config);
             this.static_actor.update_settings();
-        else
+        } else {
+            this.pipeline.set_shadow_config(shadow_config);
             this.pipeline.set_corner_radius(this.get_corner_radius());
+        }
     }
 
     get_corner_radius() {

@@ -273,6 +273,7 @@ export function createRenderTarget(context, width, height, { linearFloat = false
 
     const framebuffer = Cogl.Offscreen.new_with_texture(texture);
     framebuffer.allocate();
+    framebuffer._bms_effect_input = true;
 
     const layerPipeline = Cogl.Pipeline.new(context);
     layerPipeline.set_layer_texture(0, texture);

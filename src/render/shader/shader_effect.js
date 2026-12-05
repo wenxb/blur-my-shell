@@ -66,6 +66,7 @@ export const SurfaceShaderEffect = GObject.registerClass({
         texture.allocate();
         const framebuffer = Cogl.Offscreen.new_with_texture(texture);
         framebuffer.allocate();
+        framebuffer._bms_effect_input = true;
         framebuffer.set_modelview_matrix(new Graphene.Matrix().init_identity());
 
         const pipeline = Cogl.Pipeline.new(context);

@@ -14,9 +14,12 @@ export const BackdropOutputEffect = GObject.registerClass({
         this.capture = capture;
     }
 
-    vfunc_paint_node(node, _paintContext, _flags) {
+    vfunc_paint_node(node, paintContext, _flags) {
         const actor = this.get_actor();
-        const opacity = actor.get_paint_opacity() / 255;
+        // When an effect renders contentActor into its own offscreen input layer, it applies the
+        // actor's paint opacity on final output; keep the captured input opaque to avoid double-fading.
+        const framebuffer = paintContext.get_framebuffer?.();
+        const opacity = framebuffer?._bms_effect_input ? 1 : actor.get_paint_opacity() / 255;
         const targets = this.capture.outputTargets();
 
         // Each view only captures its intersection with the actor. Compose those intersections

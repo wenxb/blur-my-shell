@@ -2,21 +2,24 @@ import Meta from 'gi://Meta';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { get_pipeline_id } from '../../conveniences/style.js';
+import { DropShadow } from '../../render/drop_shadow.js';
 import { StaticBlur } from '../../render/static_blur/static_blur.js';
 import { has_style_class } from './actors.js';
 import { transform_to_actor_space } from './surface/geometry.js';
 import { PopupBlurAllocation } from './surface/allocation.js';
 
 export const PopupBlurStaticActor = class PopupBlurStaticActor {
-    constructor(settings, target, root_actor, parent, get_corner_radius, get_corners) {
+    constructor(settings, target, root_actor, parent, get_corner_radius, get_corners, shadow_config = null) {
         this.settings = settings;
         this.target = target;
         this.root_actor = root_actor;
         this.parent = parent;
         this.get_corner_radius = get_corner_radius;
         this.get_corners = get_corners;
+        this.shadow_config = shadow_config;
         this.background_group = null;
         this.allocation_constraint = null;
+        this.shadow_actor = null;
         this.blur_actor = null;
         this.background_opacity = null;
         this.clip = null;
@@ -40,6 +43,14 @@ export const PopupBlurStaticActor = class PopupBlurStaticActor {
             this.background_group.add_constraint(this.allocation_constraint);
         }
 
+        this.shadow_actor = new DropShadow({
+            name: 'bms-popup-shadow',
+            getRadius: this.get_corner_radius,
+            getCorners: this.get_corners,
+            config: this.shadow_config,
+        });
+        this.background_group.add_child(this.shadow_actor);
+
         this.create_background(monitor);
         return true;
     }
@@ -57,7 +68,7 @@ export const PopupBlurStaticActor = class PopupBlurStaticActor {
             getCorners: this.get_corners,
         });
         this.blur_actor.hide();
-        this.background_group.insert_child_at_index(this.blur_actor, 0);
+        this.background_group.add_child(this.blur_actor);
     }
 
     is_screenshot_ui() {
@@ -110,6 +121,12 @@ export const PopupBlurStaticActor = class PopupBlurStaticActor {
             this.clip = clip;
         }
 
+        this.shadow_actor?.syncBox(
+            monitor_geometry.x + clip.x,
+            monitor_geometry.y + clip.y,
+            clip.width,
+            clip.height
+        );
         this.update_visible_clip(visible_rect);
         this.blur_actor.show();
         return clip;
@@ -137,8 +154,14 @@ export const PopupBlurStaticActor = class PopupBlurStaticActor {
         this.background_opacity = opacity;
     }
 
+    set_shadow_config(config) {
+        this.shadow_config = config;
+        this.shadow_actor?.setConfig(config);
+    }
+
     update_settings() {
         this.blur_actor.updateCorners();
+        this.shadow_actor?.updateCorners();
     }
 
     update_pipeline() {
@@ -147,6 +170,8 @@ export const PopupBlurStaticActor = class PopupBlurStaticActor {
 
     destroy() {
         this.destroy_background();
+        this.shadow_actor?.destroy();
+        this.shadow_actor = null;
         this.background_group.destroy();
         this.background_group = null;
     }

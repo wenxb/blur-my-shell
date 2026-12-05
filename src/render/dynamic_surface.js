@@ -4,6 +4,7 @@ import St from 'gi://St';
 import { Pipeline } from '../pipelines/pipeline.js';
 import { BackdropCaptureEffect } from './backdrop/capture.js';
 import { DelayedRelease } from './delayed_release.js';
+import { DropShadow } from './drop_shadow.js';
 import { RoundedPipeline } from './rounded_pipeline.js';
 
 export class DynamicPipeline {
@@ -15,9 +16,12 @@ export class DynamicPipeline {
         this.getCorners = options.get_corners;
         this.blurOnly = Boolean(options.blur_only);
         this.maxBlurRadius = options.max_blur_radius ?? null;
+        this.hasShadow = Boolean(options.shadow);
+        this.shadowConfig = options.shadow_config ?? null;
         this.straightCorners = false;
         this.opacityFactor = 1;
         this.actor = null;
+        this.shadowActor = null;
         this.contentActor = null;
         this.captureEffect = null;
         this.pipeline = null;
@@ -26,6 +30,7 @@ export class DynamicPipeline {
         this.destroyId = 0;
         this.mapId = 0;
         this.hiddenId = 0;
+        this.shadowSizeId = 0;
         this.hiddenRelease = new DelayedRelease(() => this.releaseTextures());
         this.allocationId = 0;
         this.container = null;
@@ -36,16 +41,35 @@ export class DynamicPipeline {
         this.actor = new St.Widget({
             name,
             reactive: false,
-            clip_to_allocation: true,
-            layout_manager: new Clutter.BinLayout(),
+            clip_to_allocation: !this.hasShadow,
+            layout_manager: this.hasShadow ? new Clutter.FixedLayout() : new Clutter.BinLayout(),
         });
-        this.contentActor = new St.Widget({
-            reactive: false,
-            x_align: Clutter.ActorAlign.FILL,
-            y_align: Clutter.ActorAlign.FILL,
-            x_expand: true,
-            y_expand: true,
-        });
+        if (this.hasShadow) {
+            this.shadowActor = new DropShadow({
+                name: 'bms-popup-shadow',
+                getRadius: () => this.cornerRadius ?? 0,
+                getCorners: this.getCorners ?? (() => 0),
+                config: this.shadowConfig,
+            });
+            this.actor.add_child(this.shadowActor);
+            this.contentActor = new St.Widget({
+                reactive: false,
+                clip_to_allocation: true,
+            });
+            this.contentActor.add_constraint(new Clutter.BindConstraint({
+                source: this.actor,
+                coordinate: Clutter.BindCoordinate.SIZE,
+            }));
+            this.shadowSizeId = this.actor.connect('notify::size', () => this.syncShadowGeometry());
+        } else {
+            this.contentActor = new St.Widget({
+                reactive: false,
+                x_align: Clutter.ActorAlign.FILL,
+                y_align: Clutter.ActorAlign.FILL,
+                x_expand: true,
+                y_expand: true,
+            });
+        }
         this.contentActor._bms_live_input = true;
         this.actor.add_child(this.contentActor);
         this.hiddenId = this.actor.connect('notify::mapped', () => {
@@ -63,16 +87,30 @@ export class DynamicPipeline {
             this.roundedPipeline = null;
             this.pipeline = null;
             this.actor = null;
+            this.shadowActor = null;
             this.contentActor = null;
             this.captureEffect = null;
             this.destroyId = 0;
             this.mapId = 0;
             this.hiddenId = 0;
+            this.shadowSizeId = 0;
         });
 
         this.captureEffect = new BackdropCaptureEffect(this.contentActor, this.hiddenRelease);
         this.actor.add_effect(this.captureEffect);
         return this.actor;
+    }
+
+    syncShadowGeometry() {
+        if (!this.shadowActor || !this.actor)
+            return;
+        this.shadowActor.syncBox(0, 0, this.actor.width, this.actor.height);
+    }
+
+    set_shadow_config(config) {
+        this.shadowConfig = config;
+        this.shadowActor?.setConfig(config);
+        this.syncShadowGeometry();
     }
 
     attach_pipeline() {
@@ -233,6 +271,7 @@ export class DynamicPipeline {
     set_straight_corners(straightCorners) {
         this.straightCorners = straightCorners;
         this.roundedPipeline?.setStraightCorners(straightCorners);
+        this.shadowActor?.setStraightCorners(straightCorners);
     }
 
     set_corner_radius(cornerRadius) {
@@ -240,6 +279,7 @@ export class DynamicPipeline {
             return;
         this.cornerRadius = cornerRadius;
         this.roundedPipeline?.update();
+        this.shadowActor?.updateCorners();
     }
 
     /// A hidden surface, like the blur of a window on another workspace, doesn't need its textures.
@@ -263,6 +303,9 @@ export class DynamicPipeline {
         if (this.hiddenId)
             this.actor.disconnect(this.hiddenId);
         this.hiddenId = 0;
+        if (this.shadowSizeId)
+            this.actor.disconnect(this.shadowSizeId);
+        this.shadowSizeId = 0;
         if (this.destroyId)
             this.actor.disconnect(this.destroyId);
         this.destroyId = 0;
@@ -277,6 +320,7 @@ export class DynamicPipeline {
             this.actor.remove_effect(this.captureEffect);
         this.captureEffect = null;
         this.pipeline = null;
+        this.shadowActor = null;
         this.contentActor = null;
         if (this.ownsActor && this.actor)
             this.actor.destroy();
